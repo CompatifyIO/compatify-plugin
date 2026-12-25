@@ -1,0 +1,94 @@
+# Compatify
+
+Check it works before you sell it, recommend it or buy it.
+
+Compatify tells an AI assistant or app whether an accessory works with a specific device. Every answer has a verdict, a confidence score and the name of the source it was checked against. When Compatify can't confirm a pair, it says so.
+
+It covers chargers, cables, cases, screen protectors, watch bands, earbuds, docks, SSDs, ink, filters, coffee pods, mounts and PC parts.
+
+## Try asking
+
+- Does an iPhone 16 Pro case work on an iPhone 17 Pro?
+- Does HP 67XL ink work in an HP DeskJet 2755e?
+- Does a DualSense controller work with an Xbox Series X?
+
+## Add it
+
+Server address: `https://mcp.compatify.io/mcp` (Streamable HTTP, OAuth sign-in, nothing to install)
+
+**Claude**
+
+Open the connector directory in Settings, search for Compatify and connect.
+
+**Claude Code**
+
+```
+/plugin marketplace add CompatifyIO/compatify-plugin
+/plugin install compatify@compatify
+```
+
+Or add only the server:
+
+```
+claude mcp add --transport http compatify https://mcp.compatify.io/mcp
+```
+
+**Cursor and Grok Build**
+
+Add this to `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "compatify": { "url": "https://mcp.compatify.io/mcp" }
+  }
+}
+```
+
+**VS Code**
+
+Add this to `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "compatify": { "type": "http", "url": "https://mcp.compatify.io/mcp" }
+  }
+}
+```
+
+**Cline**
+
+See [llms-install.md](llms-install.md).
+
+**Just the skill, for other coding agents**
+
+```
+npx skills add CompatifyIO/compatify-plugin
+```
+
+The first time you use it, a page opens to sign in with your Compatify account.
+
+## Tools
+
+| Tool | What it does |
+| --- | --- |
+| `check_compatibility` | Checks one accessory with one device |
+| `get_compatible_accessories` | Lists accessories that work with one device |
+
+Both tools only read. They don't change anything in your accounts or files.
+
+## What gets sent
+
+The device and accessory names in the question go to Compatify so it can answer. This plugin runs no code on your computer. See the [privacy policy](https://compatify.io/privacy).
+
+## Links
+
+- [Docs](https://compatify.io/docs)
+- [Terms of Data Use](https://compatify.io/terms)
+- [Privacy](https://compatify.io/privacy)
+- Questions: hello@compatify.io
+
+## License
+
+The files in this repository are under the MIT License. The Compatify service, its data and its answers are not. They are covered by the [Terms of Data Use](https://compatify.io/terms).
