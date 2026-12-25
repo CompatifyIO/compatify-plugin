@@ -71,7 +71,10 @@ The first time you use it, a page opens to sign in with your Compatify account.
 
 ## Build it into your app
 
-[How to check if an accessory works with a device in your app](check-accessory-compatibility.md)
+- [How to check if an accessory works with a device in your app](check-accessory-compatibility.md)
+- [Give an OpenAI agent a compatibility check](openai-compatibility-check.md)
+- [Add a compatibility check to the Vercel AI SDK](vercel-ai-sdk-compatibility-check.md)
+- [Give a LangChain agent a compatibility check](langchain-compatibility-check.md)
 
 ## Tools
 
