@@ -45,6 +45,20 @@ Add this to `.cursor/mcp.json`:
 }
 ```
 
+**Codex**
+
+```bash
+codex mcp add compatify --url https://mcp.compatify.io/mcp
+codex mcp login compatify
+```
+
+**Pi**
+
+```bash
+pi mcp add compatify --url https://mcp.compatify.io/mcp
+pi mcp login compatify
+```
+
 **VS Code**
 
 Add this to `.vscode/mcp.json`:
@@ -73,13 +87,18 @@ The first time you use it, a page opens to sign in with your Compatify account.
 
 - [How to check if an accessory works with a device in your app](check-accessory-compatibility.md)
 - [Give an OpenAI agent a compatibility check](openai-compatibility-check.md)
+- [Give a Claude API agent a compatibility check](claude-compatibility-check.md)
 - [Add a compatibility check to the Vercel AI SDK](vercel-ai-sdk-compatibility-check.md)
 - [Give a LangChain agent a compatibility check](langchain-compatibility-check.md)
 - [Give a CrewAI agent a compatibility check](crewai-compatibility-check.md)
 - [Give a LlamaIndex agent a compatibility check](llamaindex-compatibility-check.md)
 - [Give a Pydantic AI agent a compatibility check](pydantic-ai-compatibility-check.md)
 - [Give a Mastra agent a compatibility check](mastra-compatibility-check.md)
+- [Give an AG2 agent a compatibility check](ag2-compatibility-check.md)
+- [Give a Haystack agent a compatibility check](haystack-compatibility-check.md)
+- [Add a compatibility check to a Fireworks model](fireworks-compatibility-check.md)
 - [Add a compatibility check to an n8n AI agent](n8n-compatibility-check.md)
+- [Give an ElevenLabs voice agent a compatibility check](elevenlabs-compatibility-check.md)
 
 ## Tools
 
