@@ -1,0 +1,80 @@
+# Add a compatibility check to the Vercel AI SDK
+
+Let your AI app check that an accessory works with a device before it recommends one. The model calls a tool, the tool asks the [Compatify](https://compatify.io) API and the model answers with the source.
+
+New to Compatify? Start with [How to check if an accessory works with a device in your app](check-accessory-compatibility.md).
+
+## Before you start
+
+1. Get an API key at https://compatify.io/signup
+2. Save it on your server as `COMPATIFY_API_KEY`, next to your `OPENAI_API_KEY`
+3. Run `npm install ai @ai-sdk/openai zod`
+
+## The code
+
+Written for AI SDK 7. Keep it on the server, such as in a route handler. You can swap in any model that supports tools.
+
+```ts
+import { openai } from "@ai-sdk/openai";
+import { generateText, isStepCount, tool } from "ai";
+import { z } from "zod";
+
+const checkCompatibility = tool({
+  description: "Checks whether an accessory works with a specific device.",
+  inputSchema: z.object({
+    accessory: z.string().describe("Accessory name or model number"),
+    device: z.string().describe("Exact device name or model number"),
+  }),
+  execute: async ({ accessory, device }) => {
+    const response = await fetch("https://api.compatify.io/v1/query", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.COMPATIFY_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ query: `Does ${accessory} work with ${device}?` }),
+      signal: AbortSignal.timeout(30000),
+    });
+    if (response.status === 404) return { answer: "unknown" };
+    if (!response.ok) throw new Error(`Compatify returned ${response.status}`);
+    const data = await response.json();
+
+    const sure = (data.confidence ?? 0) >= 0.7 && !data.under_review;
+    if (typeof data.compatible !== "boolean" || !sure) return { answer: "unknown" };
+    return {
+      answer: data.compatible ? "yes" : "no",
+      source: data.source_name,
+      checkedRecently: data.freshness_status === "fresh",
+    };
+  },
+});
+
+const { text } = await generateText({
+  model: openai("gpt-6.3-astra"),
+  instructions:
+    "Before you recommend an accessory, check it with checkCompatibility. " +
+    "Say yes or no first, then name the source. " +
+    "If the answer is unknown, say it couldn't be confirmed. Don't guess.",
+  tools: { checkCompatibility },
+  stopWhen: isStepCount(5),
+  prompt: "Will HP 67XL ink work in my HP DeskJet 2755e?",
+});
+
+console.log(text);
+```
+
+The same tool works with `streamText`.
+
+## Good to know
+
+- **Unknown is not a no.** It means Compatify hasn't confirmed that pair. The agent should say so.
+- **Keep the exact model name.** If a customer says "my iPhone", have the agent ask which one.
+- **Keep the key on your server.** Never put it in a web page or a mobile app.
+- **Show where it came from.** When a customer sees the answer, add "Compatibility data by Compatify" with a link to https://compatify.io.
+
+## Links
+
+- [How to check if an accessory works with a device in your app](check-accessory-compatibility.md)
+- [Full API docs](https://compatify.io/docs)
+- [Terms of Data Use](https://compatify.io/terms)
+- Questions: hello@compatify.io
