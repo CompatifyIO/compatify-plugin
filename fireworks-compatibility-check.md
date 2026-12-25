@@ -1,0 +1,109 @@
+# Add a compatibility check to a Fireworks model
+
+Let your agent check that an accessory works with a device before it recommends one. The model asks for the check, your code calls the [Compatify](https://compatify.io) API and the model answers with the source.
+
+New to Compatify? Start with [How to check if an accessory works with a device in your app](check-accessory-compatibility.md).
+
+## Before you start
+
+1. Get an API key at https://compatify.io/signup
+2. Save it on your server as `COMPATIFY_API_KEY`, next to your `FIREWORKS_API_KEY`
+3. Run `pip install openai requests`
+
+## The code
+
+Fireworks works with the OpenAI library. Any Fireworks model that supports function calling will work.
+
+```python
+import json
+import os
+import requests
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://api.fireworks.ai/inference/v1",
+    api_key=os.environ["FIREWORKS_API_KEY"],
+)
+
+INSTRUCTIONS = (
+    "Before you recommend an accessory, check it with check_compatibility. "
+    "Say yes or no first, then name the source. "
+    "If the answer is unknown, say it couldn't be confirmed. Don't guess."
+)
+
+TOOLS = [{
+    "type": "function",
+    "function": {
+        "name": "check_compatibility",
+        "description": "Checks whether an accessory works with a specific device.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "accessory": {"type": "string", "description": "Accessory name or model number"},
+                "device": {"type": "string", "description": "Exact device name or model number"},
+            },
+            "required": ["accessory", "device"],
+        },
+    },
+}]
+
+def check_compatibility(accessory, device):
+    response = requests.post(
+        "https://api.compatify.io/v1/query",
+        headers={"Authorization": f"Bearer {os.environ['COMPATIFY_API_KEY']}"},
+        json={"query": f"Does {accessory} work with {device}?"},
+        timeout=30,
+    )
+    if response.status_code == 404:  # product not found
+        return {"answer": "unknown"}
+    response.raise_for_status()
+    data = response.json()
+    sure = data.get("confidence", 0) >= 0.7 and not data.get("under_review")
+    if data.get("compatible") is None or not sure:
+        return {"answer": "unknown"}
+    return {
+        "answer": "yes" if data["compatible"] else "no",
+        "source": data.get("source_name"),
+        "checked_recently": data.get("freshness_status") == "fresh",
+    }
+
+def ask(question):
+    messages = [
+        {"role": "system", "content": INSTRUCTIONS},
+        {"role": "user", "content": question},
+    ]
+    for _ in range(5):
+        response = client.chat.completions.create(
+            model="accounts/fireworks/models/kimi-k3",
+            messages=messages,
+            tools=TOOLS,
+        )
+        message = response.choices[0].message
+        if not message.tool_calls:
+            return message.content
+        messages.append(message)
+        for call in message.tool_calls:
+            result = check_compatibility(**json.loads(call.function.arguments))
+            messages.append({
+                "role": "tool",
+                "tool_call_id": call.id,
+                "content": json.dumps(result),
+            })
+    raise RuntimeError("Too many tool calls")
+
+print(ask("Will HP 67XL ink work in my HP DeskJet 2755e?"))
+```
+
+## Good to know
+
+- **Unknown is not a no.** It means Compatify hasn't confirmed that pair. The agent should say so.
+- **Keep the exact model name.** If a customer says "my iPhone", have the agent ask which one.
+- **Keep the key on your server.** Never put it in a web page or a mobile app.
+- **Show where it came from.** When a customer sees the answer, add "Compatibility data by Compatify" with a link to https://compatify.io.
+
+## Links
+
+- [How to check if an accessory works with a device in your app](check-accessory-compatibility.md)
+- [Full API docs](https://compatify.io/docs)
+- [Terms of Data Use](https://compatify.io/terms)
+- Questions: hello@compatify.io
