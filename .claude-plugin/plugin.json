@@ -1,0 +1,26 @@
+{
+  "name": "compatify",
+  "version": "1.0.0",
+  "description": "Checks whether an accessory works with a specific device before you sell it, recommend it or buy it. Every answer names the source it was checked against.",
+  "author": {
+    "name": "Compatify",
+    "email": "hello@compatify.io",
+    "url": "https://compatify.io"
+  },
+  "homepage": "https://compatify.io/docs",
+  "repository": "https://github.com/CompatifyIO/compatify-plugin",
+  "license": "MIT",
+  "keywords": [
+    "compatibility",
+    "electronics",
+    "accessories",
+    "shopping",
+    "product-data"
+  ],
+  "displayName": "Compatify",
+  "icon": "./assets/logo.png",
+  "documentationUrl": "https://compatify.io/docs",
+  "privacyPolicyUrl": "https://compatify.io/privacy",
+  "termsOfServiceUrl": "https://compatify.io/terms",
+  "supportUrl": "https://compatify.io/docs"
+}
