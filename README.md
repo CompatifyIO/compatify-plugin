@@ -69,6 +69,10 @@ npx skills add CompatifyIO/compatify-plugin
 
 The first time you use it, a page opens to sign in with your Compatify account.
 
+## Build it into your app
+
+[How to check if an accessory works with a device in your app](check-accessory-compatibility.md)
+
 ## Tools
 
 | Tool | What it does |
