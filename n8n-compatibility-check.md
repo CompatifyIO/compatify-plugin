@@ -1,0 +1,47 @@
+# Add a compatibility check to an n8n AI agent
+
+Let your n8n agent check that an accessory works with a device before it recommends one. You connect [Compatify](https://compatify.io) as a tool and sign in. There's no code to write and no API key to paste.
+
+## Before you start
+
+You need an n8n workflow with an **AI Agent** node, a chat model connected to it and a Compatify account. You can create the account when you sign in.
+
+## Add it
+
+1. On your **AI Agent** node, click the **+** under **Tool**
+2. Search for **MCP Client Tool** and add it
+3. In **Endpoint**, paste `https://mcp.compatify.io/mcp`
+4. Set **Server Transport** to **HTTP Streamable**
+5. Set **Authentication** to **MCP OAuth2**
+6. Create a new credential, leave everything as it is and click the connect button
+7. Sign in to Compatify and approve
+8. Leave **Tools to Include** on **All**
+
+## Tell the agent when to use it
+
+Paste this into the agent's **System Message**:
+
+```text
+Before you recommend an accessory, check it with check_compatibility.
+Say yes or no first, then name the source.
+If the check doesn't confirm it, say it couldn't be confirmed. Don't guess.
+```
+
+## Try it
+
+Ask the agent: "Will HP 67XL ink work in my HP DeskJet 2755e?"
+
+It should say yes and name the source.
+
+## Good to know
+
+- **Unknown is not a no.** It means Compatify hasn't confirmed that pair. The agent should say so.
+- **Keep the exact model name.** If a customer says "my iPhone", have the agent ask which one.
+- **Show where it came from.** When a customer sees the answer, add "Compatibility data by Compatify" with a link to https://compatify.io.
+
+## Links
+
+- [How to check if an accessory works with a device in your app](check-accessory-compatibility.md)
+- [Full API docs](https://compatify.io/docs)
+- [Terms of Data Use](https://compatify.io/terms)
+- Questions: hello@compatify.io

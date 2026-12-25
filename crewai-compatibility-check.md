@@ -1,0 +1,78 @@
+# Give a CrewAI agent a compatibility check
+
+Let your agent check that an accessory works with a device before it recommends one. The agent calls a tool, the tool asks the [Compatify](https://compatify.io) API and the agent answers with the source.
+
+New to Compatify? Start with [How to check if an accessory works with a device in your app](check-accessory-compatibility.md).
+
+## Before you start
+
+1. Get an API key at https://compatify.io/signup
+2. Save it on your server as `COMPATIFY_API_KEY`, next to your `OPENAI_API_KEY`
+3. Run `pip install crewai requests`
+
+## The code
+
+Written for CrewAI 1. You can swap in any model that supports tools.
+
+```python
+import os
+import requests
+from crewai import Agent
+from crewai.tools import tool
+
+@tool("check_compatibility")
+def check_compatibility(accessory: str, device: str) -> dict:
+    """Checks whether an accessory works with a specific device.
+
+    Use exact product names or model numbers.
+    """
+    response = requests.post(
+        "https://api.compatify.io/v1/query",
+        headers={"Authorization": f"Bearer {os.environ['COMPATIFY_API_KEY']}"},
+        json={"query": f"Does {accessory} work with {device}?"},
+        timeout=30,
+    )
+    if response.status_code == 404:  # product not found
+        return {"answer": "unknown"}
+    response.raise_for_status()
+    data = response.json()
+    sure = data.get("confidence", 0) >= 0.7 and not data.get("under_review")
+    if data.get("compatible") is None or not sure:
+        return {"answer": "unknown"}
+    return {
+        "answer": "yes" if data["compatible"] else "no",
+        "source": data.get("source_name"),
+        "checked_recently": data.get("freshness_status") == "fresh",
+    }
+
+agent = Agent(
+    role="Shopping assistant",
+    goal="Recommend accessories that work with the customer's device",
+    backstory=(
+        "Before you recommend an accessory, check it with check_compatibility. "
+        "Say yes or no first, then name the source. "
+        "If the answer is unknown, say it couldn't be confirmed. Don't guess."
+    ),
+    tools=[check_compatibility],
+    llm="openai/gpt-6.3-astra",
+)
+
+result = agent.kickoff("Will HP 67XL ink work in my HP DeskJet 2755e?")
+print(result.raw)
+```
+
+The same agent works inside a `Crew`. Add it to `agents` and give it a task.
+
+## Good to know
+
+- **Unknown is not a no.** It means Compatify hasn't confirmed that pair. The agent should say so.
+- **Keep the exact model name.** If a customer says "my iPhone", have the agent ask which one.
+- **Keep the key on your server.** Never put it in a web page or a mobile app.
+- **Show where it came from.** When a customer sees the answer, add "Compatibility data by Compatify" with a link to https://compatify.io.
+
+## Links
+
+- [How to check if an accessory works with a device in your app](check-accessory-compatibility.md)
+- [Full API docs](https://compatify.io/docs)
+- [Terms of Data Use](https://compatify.io/terms)
+- Questions: hello@compatify.io
