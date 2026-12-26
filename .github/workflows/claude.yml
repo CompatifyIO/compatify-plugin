@@ -1,0 +1,46 @@
+name: Add Claude folder
+on:
+ push:
+  paths: [.github/workflows/claude.yml]
+permissions:
+ contents: write
+jobs:
+ add:
+  runs-on: ubuntu-latest
+  env:
+   TOKEN: ${{ github.token }}
+  steps:
+  - run: |
+     git clone "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" repo
+     cd repo
+     mkdir -p claude/.claude-plugin
+     cp -r kiro/skills LICENSE .mcp.json claude/
+     awk '/^## /{h=/Add it|Build/} !h' README.md > claude/README.md
+     sed -i "s/^To check whether.*own list\.$/Use Compatify to check whether an accessory works with a device instead of guessing or writing a list by hand./" claude/skills/build-compatibility-check/SKILL.md
+     jq 'del(."$schema") | .displayName="Compatify" | .privacyPolicyUrl="https://compatify.io/privacy" | .termsOfServiceUrl="https://compatify.io/terms"' kiro/plugin.json > claude/.claude-plugin/plugin.json
+     pip install -q --break-system-packages pillow
+     python3 -c "from PIL import Image as I; I.open('assets/logo.png').resize((1024,1024),I.LANCZOS).save('claude/.claude-plugin/icon.png')"
+     sed -i 's/^## What gets sent/The plugin also has a skill for adding the same check to an app, store or chatbot.\n\n&/' claude/README.md
+     cat > /tmp/more <<'END'
+     **More apps**
+
+     | App | How to add it |
+     | --- | --- |
+     | Antigravity, Windsurf | In `mcp_config.json`, under `mcpServers`: `"compatify": { "serverUrl": "https://mcp.compatify.io/mcp" }` |
+     | Gemini CLI | `gemini mcp add --scope user --transport http compatify https://mcp.compatify.io/mcp` |
+     | LM Studio | [Add to LM Studio](https://lmstudio.ai/install-mcp?name=compatify&config=eyJ1cmwiOiJodHRwczovL21jcC5jb21wYXRpZnkuaW8vbWNwIn0%3D) |
+     | OpenCode | `opencode mcp add compatify --url https://mcp.compatify.io/mcp` |
+     | Replit | [Add to Replit](https://replit.com/integrations?mcp=eyJkaXNwbGF5TmFtZSI6IkNvbXBhdGlmeSIsImJhc2VVcmwiOiJodHRwczovL21jcC5jb21wYXRpZnkuaW8vbWNwIn0%3D) |
+     | v0 | [MCP connections](https://v0.app/settings/mcp-connections), then paste the server address |
+     | Warp | Settings, Agents, MCP servers, then paste the server address |
+     | Zed | In `settings.json`, under `context_servers`: `"compatify": { "url": "https://mcp.compatify.io/mcp" }` |
+
+     END
+     L=$(grep -n "^..Just the skill" README.md | cut -d: -f1)
+     sed -i "$((L-1))r /tmp/more" README.md
+     sed -i 's/"url"/"serverUrl"/' mcp_config.json
+     git add -A
+     git config user.name "github-actions[bot]"
+     git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+     git commit -m "Add Claude plugin folder and more apps"
+     git push
