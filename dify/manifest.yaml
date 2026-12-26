@@ -1,0 +1,36 @@
+version: 0.0.1
+type: plugin
+author: compatify
+name: compatify
+label:
+  en_US: Compatify
+description:
+  en_US: Check whether an accessory works with a specific device before you list it, recommend it or buy it.
+icon: icon.svg
+repo: https://github.com/CompatifyIO/compatify-plugin
+contact: hello@compatify.io
+resource:
+  memory: 268435456
+  permission: {}
+plugins:
+  tools:
+    - provider/compatify.yaml
+meta:
+  version: 0.0.1
+  arch:
+    - amd64
+    - arm64
+  runner:
+    language: python
+    version: "3.12"
+    entrypoint: main
+  minimum_dify_version: 1.0.0
+network:
+  domains:
+    - api.compatify.io
+tags:
+  - search
+  - utilities
+created_at: 2026-12-25T15:04:39.392053723-05:00
+privacy: PRIVACY.md
+verified: false

@@ -1,0 +1,27 @@
+identity:
+  author: compatify
+  name: compatify
+  label:
+    en_US: Compatify
+  description:
+    en_US: Check whether an accessory works with a specific device.
+  icon: icon.svg
+  tags:
+    - search
+    - utilities
+credentials_for_provider:
+  api_key:
+    type: secret-input
+    required: true
+    label:
+      en_US: Compatify API key
+    placeholder:
+      en_US: Enter your Compatify API key
+    help:
+      en_US: Get a key from Compatify
+    url: https://compatify.io/signup
+tools:
+  - tools/check_compatibility.yaml
+extra:
+  python:
+    source: provider/compatify.py
