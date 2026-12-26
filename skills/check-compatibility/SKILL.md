@@ -1,6 +1,6 @@
 ---
 name: check-compatibility
-description: Checks whether an accessory works with a specific device, using Compatify. Use when someone asks if a charger, cable, case, screen protector, watch band, dock, SSD, ink cartridge, filter, coffee pod, mount or PC part works with a device they name, or asks which accessories work with that device.
+description: "Checks whether an accessory, part or refill works with a device or appliance: chargers, cases, ink, filters, coffee pods, mounts and more. If it can't confirm a match, it says so. Use when someone asks if something works with a product they name, or asks what works with that product. Uses Compatify."
 ---
 
 # Check compatibility

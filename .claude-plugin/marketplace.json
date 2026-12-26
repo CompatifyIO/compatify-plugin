@@ -5,13 +5,13 @@
     "email": "hello@compatify.io"
   },
   "metadata": {
-    "description": "Compatibility checks for electronics and their accessories."
+    "description": "Checks whether an accessory, part or refill works with a device or appliance: chargers, cases, ink, filters, coffee pods, mounts and more. If it can't confirm a match, it says so."
   },
   "plugins": [
     {
       "name": "compatify",
       "source": "./",
-      "description": "Checks whether an accessory works with a specific device before you sell it, recommend it or buy it. Every answer names the source it was checked against."
+      "description": "Checks whether an accessory, part or refill works with a device or appliance: chargers, cases, ink, filters, coffee pods, mounts and more. If it can't confirm a match, it says so."
     }
   ]
 }

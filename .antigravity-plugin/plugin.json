@@ -1,7 +1,7 @@
 {
   "name": "compatify",
   "version": "1.0.0",
-  "description": "Checks whether an accessory works with a specific device before you sell it, recommend it or buy it. Every answer names the source it was checked against.",
+  "description": "Checks whether an accessory, part or refill works with a device or appliance: chargers, cases, ink, filters, coffee pods, mounts and more. If it can't confirm a match, it says so.",
   "author": {
     "name": "Compatify",
     "email": "hello@compatify.io",
