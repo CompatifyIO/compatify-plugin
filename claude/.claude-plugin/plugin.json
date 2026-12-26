@@ -21,5 +21,7 @@
   ],
   "displayName": "Compatify",
   "privacyPolicyUrl": "https://compatify.io/privacy",
-  "termsOfServiceUrl": "https://compatify.io/terms"
+  "termsOfServiceUrl": "https://compatify.io/terms",
+  "supportUrl": "https://compatify.io/docs",
+  "documentationUrl": "https://compatify.io/docs"
 }
