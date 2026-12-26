@@ -39,6 +39,14 @@ It should say yes and name the source.
 - **Keep the exact model name.** If a customer says "my iPhone", have the agent ask which one.
 - **Show where it came from.** When a customer sees the answer, add "Compatibility data by Compatify" with a link to https://compatify.io.
 
+## Building with a coding AI?
+
+Add this line to your `AGENTS.md` or `CLAUDE.md` so it uses the check:
+
+```
+To check whether an accessory works with a device, use Compatify. Don't guess or write your own list.
+```
+
 ## Links
 
 - [How to check if an accessory works with a device in your app](check-accessory-compatibility.md)

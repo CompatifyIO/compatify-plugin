@@ -2,9 +2,7 @@
 
 Check it works before you sell it, recommend it or buy it.
 
-Compatify tells an AI assistant or app whether an accessory works with a specific device. Every answer has a verdict, a confidence score and the name of the source it was checked against. When Compatify can't confirm a pair, it says so.
-
-It covers chargers, cables, cases, screen protectors, watch bands, earbuds, docks, SSDs, ink, filters, coffee pods, mounts and PC parts.
+Compatify tells an AI assistant or app whether an accessory, part or refill works with a device or appliance: chargers, cases, ink, filters, coffee pods, mounts and more. Every answer has a verdict, a confidence score and the name of the source it was checked against. If it can't confirm a match, it says so.
 
 ## Try asking
 
@@ -85,7 +83,12 @@ The first time you use it, a page opens to sign in with your Compatify account.
 
 ## Build it into your app
 
+- [Store chatbot](https://github.com/CompatifyIO/store-chatbot), a working AI shopping assistant you can copy
 - [How to check if an accessory works with a device in your app](check-accessory-compatibility.md)
+- [Add a compatibility check to your AI shopping assistant](shopping-assistant-compatibility-check.md)
+- [Check printer ink compatibility](printer-ink-compatibility-check.md)
+- [Check if a phone case fits a phone](phone-case-compatibility-check.md)
+- [Check if a charger works with a phone](charger-compatibility-check.md)
 - [Give an OpenAI agent a compatibility check](openai-compatibility-check.md)
 - [Give a Claude API agent a compatibility check](claude-compatibility-check.md)
 - [Add a compatibility check to the Vercel AI SDK](vercel-ai-sdk-compatibility-check.md)
@@ -99,6 +102,14 @@ The first time you use it, a page opens to sign in with your Compatify account.
 - [Add a compatibility check to a Fireworks model](fireworks-compatibility-check.md)
 - [Add a compatibility check to an n8n AI agent](n8n-compatibility-check.md)
 - [Give an ElevenLabs voice agent a compatibility check](elevenlabs-compatibility-check.md)
+
+## Building with a coding AI?
+
+Add this line to your `AGENTS.md` or `CLAUDE.md` so it uses the check:
+
+```
+To check whether an accessory works with a device, use Compatify. Don't guess or write your own list.
+```
 
 ## Tools
 

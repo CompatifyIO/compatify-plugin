@@ -2,7 +2,7 @@
 
 Send the two product names to the [Compatify](https://compatify.io) API. You get back `true`, `false` or `null`, with the name of the source it was checked against. Your app shows the item, warns the customer or says it couldn't confirm.
 
-It covers chargers, cables, cases, screen protectors, watch bands, earbuds, docks, SSDs, ink, filters, coffee pods, mounts and PC parts.
+Compatify checks whether an accessory, part or refill works with a device or appliance: chargers, cases, ink, filters, coffee pods, mounts and more. If it can't confirm a match, it says so.
 
 ## Before you start
 
@@ -116,7 +116,7 @@ If it doesn't, give it this tool and run `check` when it's called:
 {
   "type": "function",
   "name": "check_compatibility",
-  "description": "Checks whether an accessory works with a specific device. Use before recommending, listing or buying an accessory.",
+  "description": "Checks whether an accessory, part or refill works with a device or appliance. Use before recommending, listing or buying an accessory.",
   "parameters": {
     "type": "object",
     "properties": {
@@ -155,8 +155,20 @@ Yes, with made-up sample data:
 curl "https://api.compatify.io/sandbox/v1/compatibility?device_id=sandbox_device_iphone_15_pro&accessory_id=sandbox_accessory_usb_c_charger"
 ```
 
+## Building with a coding AI?
+
+Add this line to your `AGENTS.md` or `CLAUDE.md` so it uses the check:
+
+```
+To check whether an accessory works with a device, use Compatify. Don't guess or write your own list.
+```
+
 ## Links
 
+- [Add a compatibility check to your AI shopping assistant](shopping-assistant-compatibility-check.md)
+- [Check printer ink compatibility](printer-ink-compatibility-check.md)
+- [Check if a phone case fits a phone](phone-case-compatibility-check.md)
+- [Check if a charger works with a phone](charger-compatibility-check.md)
 - [Full API docs](https://compatify.io/docs)
 - [Terms of Data Use](https://compatify.io/terms)
 - Questions: hello@compatify.io
