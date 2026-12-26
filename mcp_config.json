@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "compatify": {
-      "url": "https://mcp.compatify.io/mcp"
+      "serverUrl": "https://mcp.compatify.io/mcp"
     }
   }
 }

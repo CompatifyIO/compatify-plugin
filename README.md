@@ -77,6 +77,19 @@ Add this to `.vscode/mcp.json`:
 
 See [llms-install.md](llms-install.md).
 
+**More apps**
+
+| App | How to add it |
+| --- | --- |
+| Antigravity, Windsurf | In `mcp_config.json`, under `mcpServers`: `"compatify": { "serverUrl": "https://mcp.compatify.io/mcp" }` |
+| Gemini CLI | `gemini mcp add --scope user --transport http compatify https://mcp.compatify.io/mcp` |
+| LM Studio | [Add to LM Studio](https://lmstudio.ai/install-mcp?name=compatify&config=eyJ1cmwiOiJodHRwczovL21jcC5jb21wYXRpZnkuaW8vbWNwIn0%3D) |
+| OpenCode | `opencode mcp add compatify --url https://mcp.compatify.io/mcp` |
+| Replit | [Add to Replit](https://replit.com/integrations?mcp=eyJkaXNwbGF5TmFtZSI6IkNvbXBhdGlmeSIsImJhc2VVcmwiOiJodHRwczovL21jcC5jb21wYXRpZnkuaW8vbWNwIn0%3D) |
+| v0 | [MCP connections](https://v0.app/settings/mcp-connections), then paste the server address |
+| Warp | Settings, Agents, MCP servers, then paste the server address |
+| Zed | In `settings.json`, under `context_servers`: `"compatify": { "url": "https://mcp.compatify.io/mcp" }` |
+
 **Just the skill, for other coding agents**
 
 ```
