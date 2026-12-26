@@ -37,7 +37,7 @@ import { checkCompatibility } from "@compatify/ai-sdk";
 import { generateText, isStepCount } from "ai";
 
 const { text } = await generateText({
-  model: "anthropic/claude-haiku-5.5",
+  model: "openai/gpt-5.4-nano",
   tools: { checkCompatibility: checkCompatibility() },
   stopWhen: isStepCount(5),
   prompt: "Will HP 67XL ink work in my HP DeskJet 2755e?",

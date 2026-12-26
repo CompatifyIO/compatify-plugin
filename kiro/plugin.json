@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "compatify",
+  "version": "1.0.0",
+  "description": "Checks whether an accessory, part or refill works with a device or appliance: chargers, cases, ink, filters, coffee pods, mounts and more. If it can't confirm a match, it says so.",
+  "author": { "name": "Compatify", "email": "hello@compatify.io", "url": "https://compatify.io" },
+  "homepage": "https://compatify.io/docs",
+  "repository": "https://github.com/CompatifyIO/compatify-plugin",
+  "license": "MIT",
+  "keywords": ["compatify", "accessory compatibility", "product compatibility", "compatible accessories", "replacement parts", "shopping assistant", "product recommendations"]
+}

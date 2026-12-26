@@ -50,6 +50,10 @@ codex mcp add compatify --url https://mcp.compatify.io/mcp
 codex mcp login compatify
 ```
 
+**Kiro**
+
+In the Powers panel click **Add Custom Power**, then **Import power from GitHub** and paste `https://github.com/CompatifyIO/compatify-plugin/tree/main/kiro`.
+
 **Pi**
 
 ```bash
