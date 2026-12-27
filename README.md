@@ -1,5 +1,7 @@
 # Compatify
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-compatifyio-compatify-plugin-5fd2ac07/badge.svg)](https://www.tensorblock.co/mcp/servers/github-compatifyio-compatify-plugin-5fd2ac07)
+
 Check it works before you sell it, recommend it or buy it.
 
 Compatify tells an AI assistant or app whether an accessory, part or refill works with a device or appliance: chargers, cases, ink, filters, coffee pods, mounts and more. Every answer has a verdict, a confidence score and the name of the source it was checked against. If it can't confirm a match, it says so.
