@@ -1,4 +1,4 @@
-# How to check printer ink compatibility in your app
+# Printer ink compatibility API: check if a cartridge works with a printer
 
 Find out which ink cartridge works with a printer before your customer buys it. Send the cartridge and the printer to the [Compatify](https://compatify.io) API. You get back yes, no or unknown, with the name of the source it was checked against.
 

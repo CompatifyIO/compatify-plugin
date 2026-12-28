@@ -1,4 +1,4 @@
-# How to check if a phone case fits a phone in your app
+# Phone case compatibility API: check if a case fits a phone
 
 Phones that look alike often need different cases. Check the case against the exact phone before your customer pays. Send both names to the [Compatify](https://compatify.io) API. You get back yes, no or unknown, with the name of the source it was checked against.
 

@@ -1,4 +1,4 @@
-# How to check if an accessory works with a device in your app
+# Compatibility API: check if an accessory works with a device
 
 Send the two product names to the [Compatify](https://compatify.io) API. You get back `true`, `false` or `null`, with the name of the source it was checked against. Your app shows the item, warns the customer or says it couldn't confirm.
 

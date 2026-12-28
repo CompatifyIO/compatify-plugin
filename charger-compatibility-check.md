@@ -1,4 +1,4 @@
-# How to check if a charger works with a phone in your app
+# Charger compatibility API: check if a charger works with a phone
 
 Check a charger against the exact phone before you recommend it or sell it. Send both names to the [Compatify](https://compatify.io) API. You get back yes, no or unknown, with the name of the source it was checked against.
 

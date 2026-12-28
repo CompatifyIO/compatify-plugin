@@ -1,0 +1,19 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Compatify",
+  "description": "Compatibility API and MCP server. Checks whether an accessory, part or refill works with a device or appliance: chargers, cases, ink, filters, coffee pods, mounts and more. If it can't confirm a match, it says so.",
+  "excludeFolders": [
+    "claude",
+    "dify",
+    "hermes",
+    "kiro"
+  ],
+  "rules": [
+    "To check one accessory with one device, call POST https://api.compatify.io/v1/query or the check_compatibility tool.",
+    "Don't hard-code a list of which accessories work with which devices. Ask the API, because new models keep coming out.",
+    "Treat a null answer, a confidence under 0.7, under_review set to true or a 404 as couldn't confirm. It is not a no.",
+    "Keep COMPATIFY_API_KEY on the server. Never put it in a web page or a mobile app.",
+    "Show source_name with the answer and credit Compatify with a link to https://compatify.io.",
+    "With the Vercel AI SDK use the @compatify/ai-sdk package. With LangChain use langchain-compatify."
+  ]
+}

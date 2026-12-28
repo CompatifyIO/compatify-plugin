@@ -1,0 +1,27 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.CompatifyIO/compatify",
+  "title": "Compatify",
+  "description": "Checks whether an accessory, part or refill works with a device or appliance.",
+  "version": "1.0.0",
+  "websiteUrl": "https://compatify.io",
+  "repository": {
+    "url": "https://github.com/CompatifyIO/compatify-plugin",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/CompatifyIO/compatify-plugin/main/assets/logo.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "400x400"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.compatify.io/mcp"
+    }
+  ]
+}

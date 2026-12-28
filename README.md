@@ -16,7 +16,7 @@ Server address: `https://mcp.compatify.io/mcp` (Streamable HTTP, OAuth sign-in, 
 
 **Claude**
 
-Open the connector directory in Settings, search for Compatify and connect.
+[Add Compatify to Claude](https://claude.ai/plugins/id/plugin_015GMz8gRYTbBZt4WQBpeNkx), or search for Compatify in Claude's directory.
 
 **Claude Code**
 
@@ -59,6 +59,13 @@ In the Powers panel click **Add Custom Power**, then **Import power from GitHub*
 ```bash
 pi mcp add compatify --url https://mcp.compatify.io/mcp
 pi mcp login compatify
+```
+
+**OpenClaw**
+
+```bash
+openclaw mcp add compatify --url https://mcp.compatify.io/mcp --transport streamable-http --auth oauth
+openclaw mcp login compatify
 ```
 
 **VS Code**
