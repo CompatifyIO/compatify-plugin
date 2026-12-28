@@ -64,9 +64,10 @@ pi mcp login compatify
 **OpenClaw**
 
 ```bash
-openclaw mcp add compatify --url https://mcp.compatify.io/mcp --transport streamable-http --auth oauth
-openclaw mcp login compatify
+openclaw plugins install @compatify/openclaw-plugin
 ```
+
+Save your [API key](https://compatify.io/signup) as `COMPATIFY_API_KEY` in `~/.openclaw/.env`, then run `openclaw gateway restart`. Or add it from [ClawHub](https://clawhub.ai/compatify/plugins/openclaw-plugin).
 
 **VS Code**
 
