@@ -1,0 +1,249 @@
+name: Add OpenClaw
+on:
+ push:
+  paths: [.github/workflows/openclaw.yml]
+permissions:
+ contents: write
+jobs:
+ add:
+  runs-on: ubuntu-latest
+  env:
+   TOKEN: ${{ github.token }}
+  steps:
+  - run: |
+     git clone "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" repo
+     cd repo
+     mkdir -p openclaw/assets
+     cp assets/logo.png openclaw/assets/icon.png
+     cp LICENSE openclaw/LICENSE
+     cat > openclaw/package.json <<'END_FILE'
+     {
+       "name": "@compatify/openclaw-plugin",
+       "version": "0.1.0",
+       "description": "Checks whether an accessory, part or refill works with a device or appliance: chargers, cases, ink, filters, coffee pods, mounts and more. If it can't confirm a match, it says so.",
+       "keywords": ["compatibility", "accessories", "shopping", "ecommerce", "product-data"],
+       "homepage": "https://compatify.io",
+       "repository": {
+         "type": "git",
+         "url": "git+https://github.com/CompatifyIO/compatify-plugin.git",
+         "directory": "openclaw"
+       },
+       "license": "MIT",
+       "author": "Compatify <hello@compatify.io>",
+       "type": "module",
+       "files": ["index.js", "check.js", "key.js", "openclaw.plugin.json", "README.md", "LICENSE", "assets/icon.png"],
+       "peerDependencies": {
+         "openclaw": ">=2026.9.2"
+       },
+       "peerDependenciesMeta": {
+         "openclaw": { "optional": true }
+       },
+       "openclaw": {
+         "extensions": ["./index.js"],
+         "compat": {
+           "pluginApi": ">=2026.9.2",
+           "minGatewayVersion": "2026.9.2"
+         },
+         "build": {
+           "openclawVersion": "2026.12.22"
+         }
+       }
+     }
+     END_FILE
+     cat > openclaw/openclaw.plugin.json <<'END_FILE'
+     {
+       "id": "compatify",
+       "name": "Compatify",
+       "description": "Checks whether an accessory, part or refill works with a device or appliance: chargers, cases, ink, filters, coffee pods, mounts and more. If it can't confirm a match, it says so.",
+       "version": "0.1.0",
+       "homepage": "https://compatify.io",
+       "privacyPolicyUrl": "https://compatify.io/privacy",
+       "termsOfServiceUrl": "https://compatify.io/terms",
+       "recommendedPrompts": [
+         "Does HP 67XL ink work in an HP DeskJet 2755e?",
+         "Does a DualSense controller work with an Xbox Series X?",
+         "Does an iPhone 16 Pro case work on an iPhone 17 Pro?"
+       ],
+       "categories": ["integrations"],
+       "activation": { "onStartup": true },
+       "contracts": { "tools": ["compatify_check"] },
+       "setup": {
+         "providers": [{ "id": "compatify", "envVars": ["COMPATIFY_API_KEY"] }]
+       },
+       "configContracts": {
+         "secretInputs": { "paths": [{ "path": "apiKey", "expected": "string" }] }
+       },
+       "uiHints": {
+         "apiKey": {
+           "label": "Compatify API key",
+           "help": "Get one at https://compatify.io/signup. COMPATIFY_API_KEY works too.",
+           "sensitive": true
+         }
+       },
+       "configSchema": {
+         "type": "object",
+         "additionalProperties": false,
+         "properties": {
+           "apiKey": { "type": ["string", "object"] }
+         }
+       }
+     }
+     END_FILE
+     cat > openclaw/index.js <<'END_FILE'
+     import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
+     import { check } from "./check.js";
+     import { readKey } from "./key.js";
+
+     export default definePluginEntry({
+       id: "compatify",
+       name: "Compatify",
+       description:
+         "Checks whether an accessory, part or refill works with a device or appliance: chargers, cases, ink, filters, coffee pods, mounts and more. If it can't confirm a match, it says so.",
+       register(api) {
+         api.registerTool({
+           name: "compatify_check",
+           label: "Check compatibility",
+           description:
+             "Checks whether an accessory, part or refill works with a device or appliance: chargers, cases, ink, filters, coffee pods, mounts and more. Use it when someone asks if something works with a product they name, and before you recommend or buy an accessory for one. Returns yes, no or unknown, with the source. Unknown means it couldn't be confirmed. It is not a no.",
+           parameters: {
+             type: "object",
+             additionalProperties: false,
+             required: ["accessory", "device"],
+             properties: {
+               accessory: {
+                 type: "string",
+                 minLength: 1,
+                 description: "The accessory, part or refill. Use the exact name or model number, for example HP 67XL ink.",
+               },
+               device: {
+                 type: "string",
+                 minLength: 1,
+                 description: "The device or appliance. Use the exact name or model number, for example HP DeskJet 2755e.",
+               },
+             },
+           },
+           resultContentSource: "network",
+           async execute(_id, params, signal) {
+             const key = readKey(api.pluginConfig);
+             if (!key) {
+               throw new Error("Compatify needs an API key. Get one at https://compatify.io/signup and save it as COMPATIFY_API_KEY.");
+             }
+             const result = await check(key, params.accessory.trim(), params.device.trim(), signal);
+             return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }], details: result };
+           },
+         });
+       },
+     });
+     END_FILE
+     cat > openclaw/check.js <<'END_FILE'
+     const API_URL = "https://api.compatify.io/v1/query";
+     const MIN_CONFIDENCE = 0.7;
+
+     const PROBLEMS = {
+       401: "Compatify didn't accept the API key. Check COMPATIFY_API_KEY.",
+       402: "This Compatify account needs a payment method. See https://compatify.io.",
+       403: "Compatify didn't accept the API key. Check COMPATIFY_API_KEY.",
+       429: "Compatify's limit for this key was reached. Try again later.",
+     };
+
+     // Asks Compatify about one accessory and one device. Only the two names are sent.
+     export async function check(key, accessory, device, signal) {
+       const timeout = AbortSignal.timeout(30_000);
+       const response = await fetch(API_URL, {
+         method: "POST",
+         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+         body: JSON.stringify({ query: `Does ${accessory} work with ${device}?` }),
+         signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+       });
+
+       // 404 means one of the products isn't on file, so the answer is unknown.
+       if (response.status === 404) return { answer: "unknown", accessory, device };
+       if (!response.ok) {
+         throw new Error(PROBLEMS[response.status] ?? `Compatify returned an error (${response.status}). Try again later.`);
+       }
+
+       const data = await response.json();
+       const sure =
+         typeof data.compatible === "boolean" &&
+         (data.confidence ?? 0) >= MIN_CONFIDENCE &&
+         data.under_review !== true;
+       if (!sure) return { answer: "unknown", accessory, device };
+
+       return {
+         answer: data.compatible ? "yes" : "no",
+         accessory,
+         device,
+         source: data.source_name ?? null,
+         lastVerifiedAt: data.last_verified_at ?? null,
+       };
+     }
+     END_FILE
+     cat > openclaw/key.js <<'END_FILE'
+     // The key comes from the plugin's settings, or from COMPATIFY_API_KEY.
+     export function readKey(config) {
+       const fromConfig = typeof config?.apiKey === "string" ? config.apiKey.trim() : "";
+       return fromConfig || (process.env.COMPATIFY_API_KEY ?? "").trim();
+     }
+     END_FILE
+     cat > openclaw/README.md <<'END_FILE'
+     # Compatify for OpenClaw
+
+     Checks whether an accessory, part or refill works with a device or appliance: chargers, cases, ink, filters, coffee pods, mounts and more. If it can't confirm a match, it says so.
+
+     ## Install
+
+     ```bash
+     openclaw plugins install @compatify/openclaw-plugin
+     ```
+
+     ## Add your key
+
+     1. Get an API key at https://compatify.io/signup
+     2. Save it in `~/.openclaw/.env`:
+
+        ```bash
+        COMPATIFY_API_KEY=your-key
+        ```
+
+     3. Restart the gateway:
+
+        ```bash
+        openclaw gateway restart
+        ```
+
+     You can also paste the key in the plugin's settings.
+
+     ## Try asking
+
+     - Does HP 67XL ink work in an HP DeskJet 2755e?
+     - Does a DualSense controller work with an Xbox Series X?
+     - Does an iPhone 16 Pro case work on an iPhone 17 Pro?
+
+     ## What you get back
+
+     One tool, `compatify_check`. It takes one accessory and one device.
+
+     | Answer | Meaning |
+     | --- | --- |
+     | `yes` | It works. The source is named. |
+     | `no` | It doesn't work. The source is named. |
+     | `unknown` | It couldn't be confirmed. This is not a no. |
+
+     ## What gets sent
+
+     The accessory name and the device name go to `api.compatify.io` with your key. Nothing else is sent, and the plugin doesn't read or change your files.
+
+     ## Links
+
+     - [Docs](https://compatify.io/docs)
+     - [Terms of Data Use](https://compatify.io/terms)
+     - [Privacy](https://compatify.io/privacy)
+     - Questions: hello@compatify.io
+     END_FILE
+     sed -i 's#exclude: \[claude/,#exclude: [claude/, openclaw/,#' _config.yml
+     grep -q "openclaw/" _config.yml
+     git add -A
+     git config user.name "github-actions[bot]"
+     git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+     git commit -m "Add the OpenClaw plugin"
+     git push
