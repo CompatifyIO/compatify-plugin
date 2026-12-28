@@ -1,0 +1,32 @@
+{
+  "name": "@compatify/openclaw-plugin",
+  "version": "0.1.0",
+  "description": "Checks whether an accessory, part or refill works with a device or appliance: chargers, cases, ink, filters, coffee pods, mounts and more. If it can't confirm a match, it says so.",
+  "keywords": ["compatibility", "accessories", "shopping", "ecommerce", "product-data"],
+  "homepage": "https://compatify.io",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CompatifyIO/compatify-plugin.git",
+    "directory": "openclaw"
+  },
+  "license": "MIT",
+  "author": "Compatify <hello@compatify.io>",
+  "type": "module",
+  "files": ["index.js", "check.js", "key.js", "openclaw.plugin.json", "README.md", "LICENSE", "assets/icon.png"],
+  "peerDependencies": {
+    "openclaw": ">=2026.9.2"
+  },
+  "peerDependenciesMeta": {
+    "openclaw": { "optional": true }
+  },
+  "openclaw": {
+    "extensions": ["./index.js"],
+    "compat": {
+      "pluginApi": ">=2026.9.2",
+      "minGatewayVersion": "2026.9.2"
+    },
+    "build": {
+      "openclawVersion": "2026.12.22"
+    }
+  }
+}

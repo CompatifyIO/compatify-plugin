@@ -1,0 +1,37 @@
+{
+  "id": "compatify",
+  "name": "Compatify",
+  "description": "Checks whether an accessory, part or refill works with a device or appliance: chargers, cases, ink, filters, coffee pods, mounts and more. If it can't confirm a match, it says so.",
+  "version": "0.1.0",
+  "homepage": "https://compatify.io",
+  "privacyPolicyUrl": "https://compatify.io/privacy",
+  "termsOfServiceUrl": "https://compatify.io/terms",
+  "recommendedPrompts": [
+    "Does HP 67XL ink work in an HP DeskJet 2755e?",
+    "Does a DualSense controller work with an Xbox Series X?",
+    "Does an iPhone 16 Pro case work on an iPhone 17 Pro?"
+  ],
+  "categories": ["integrations"],
+  "activation": { "onStartup": true },
+  "contracts": { "tools": ["compatify_check"] },
+  "setup": {
+    "providers": [{ "id": "compatify", "envVars": ["COMPATIFY_API_KEY"] }]
+  },
+  "configContracts": {
+    "secretInputs": { "paths": [{ "path": "apiKey", "expected": "string" }] }
+  },
+  "uiHints": {
+    "apiKey": {
+      "label": "Compatify API key",
+      "help": "Get one at https://compatify.io/signup. COMPATIFY_API_KEY works too.",
+      "sensitive": true
+    }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "apiKey": { "type": ["string", "object"] }
+    }
+  }
+}
