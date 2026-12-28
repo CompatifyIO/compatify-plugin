@@ -1,6 +1,6 @@
 {
   "name": "compatify",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Checks whether an accessory, part or refill works with a device or appliance: chargers, cases, ink, filters, coffee pods, mounts and more. If it can't confirm a match, it says so.",
   "author": {
     "name": "Compatify",

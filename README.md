@@ -141,6 +141,8 @@ Both tools only read. They don't change anything in your accounts or files.
 
 The device and accessory names in the question go to Compatify so it can answer. This plugin runs no code on your computer. See the [privacy policy](https://compatify.io/privacy).
 
+If you use the skill that adds the check to your own app, that app sends its questions to the Compatify API at `api.compatify.io` with your own key. For the Vercel AI SDK it can use our npm package, `@compatify/ai-sdk`.
+
 ## Links
 
 - [Docs](https://compatify.io/docs)

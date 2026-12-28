@@ -8,46 +8,19 @@ New to Compatify? Start with [How to check if an accessory works with a device i
 
 1. Get an API key at https://compatify.io/signup
 2. Save it on your server as `COMPATIFY_API_KEY`, next to your `OPENAI_API_KEY`
-3. Run `pip install langchain langchain-openai requests`
+3. Run `pip install langchain langchain-openai langchain-compatify`
 
 ## The code
 
-Written for LangChain 1. You can swap in any model that supports tools.
+The tool comes from our package, [langchain-compatify](https://pypi.org/project/langchain-compatify/). Written for LangChain 1. You can swap in any model that supports tools.
 
 ```python
-import os
-import requests
 from langchain.agents import create_agent
-from langchain.tools import tool
-
-@tool
-def check_compatibility(accessory: str, device: str) -> dict:
-    """Checks whether an accessory works with a specific device.
-
-    Use exact product names or model numbers.
-    """
-    response = requests.post(
-        "https://api.compatify.io/v1/query",
-        headers={"Authorization": f"Bearer {os.environ['COMPATIFY_API_KEY']}"},
-        json={"query": f"Does {accessory} work with {device}?"},
-        timeout=30,
-    )
-    if response.status_code == 404:  # product not found
-        return {"answer": "unknown"}
-    response.raise_for_status()
-    data = response.json()
-    sure = data.get("confidence", 0) >= 0.7 and not data.get("under_review")
-    if data.get("compatible") is None or not sure:
-        return {"answer": "unknown"}
-    return {
-        "answer": "yes" if data["compatible"] else "no",
-        "source": data.get("source_name"),
-        "checked_recently": data.get("freshness_status") == "fresh",
-    }
+from langchain_compatify import CompatifyCheck
 
 agent = create_agent(
     model="openai:gpt-6.3-astra",
-    tools=[check_compatibility],
+    tools=[CompatifyCheck()],
     system_prompt=(
         "Before you recommend an accessory, check it with check_compatibility. "
         "Say yes or no first, then name the source. "

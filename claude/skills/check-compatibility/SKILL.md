@@ -34,6 +34,6 @@ Compatify answers one question: does this accessory work with this device? Each 
 
 ## Setup
 
-The tools come from the Compatify server at `https://mcp.compatify.io/mcp`. It uses Streamable HTTP and OAuth, so the first use opens a page to sign in with a Compatify account. There is no key to paste. If the tools aren't available, add that address as an MCP server.
+The tools come from the Compatify server at `https://mcp.compatify.io/mcp`. It uses Streamable HTTP and OAuth, so the first use opens a page to sign in with a Compatify account. There is no key to paste. If the tools aren't available, say so.
 
 Use of the answers is covered by the Terms of Data Use at https://compatify.io/terms.
