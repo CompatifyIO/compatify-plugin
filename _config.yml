@@ -2,4 +2,4 @@ title: "Compatify: Compatibility API for Devices and Appliances"
 description: "Checks whether an accessory, part or refill works with a device or appliance: chargers, cases, ink, filters, coffee pods, mounts and more. If it can't confirm a match, it says so."
 plugins:
   - jekyll-sitemap
-exclude: [claude, dify, hermes, kiro, skills, LICENSE]
+exclude: [claude/, dify/, hermes/, kiro/, skills/, LICENSE]
