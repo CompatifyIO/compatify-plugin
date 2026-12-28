@@ -8,15 +8,31 @@ description: "Adds a product compatibility check to an app, store or chatbot wit
 Use Compatify to check whether an accessory works with a device instead of guessing or writing a list by hand.
 
 1. Get an API key at https://compatify.io/signup and save it on the server as `COMPATIFY_API_KEY`. Never send it to the browser.
-2. Send `POST https://api.compatify.io/v1/query` with `Authorization: Bearer <key>` and this JSON: `{"query": "Does HP 67XL ink work with HP DeskJet 2755e?"}`
-3. Read the answer:
-   - yes: `compatible` is true
-   - no: `compatible` is false
-   - unknown: `compatible` is null, `confidence` is under 0.7, `under_review` is true or the status is 404
-4. Show unknown as "couldn't confirm". It is not a no.
-5. Show `source_name` and "Compatibility data by Compatify" with a link to https://compatify.io.
+2. Install the package for the project:
+   - JavaScript or TypeScript: `npm install @compatify/sdk`
+   - Python: `pip install compatify-sdk`
+   - Vercel AI SDK: `npm install @compatify/ai-sdk`, then add its `checkCompatibility()` tool
+   - LangChain: `pip install langchain-compatify`, then add its `CompatifyCheck()` tool
 
-With the Vercel AI SDK, install `@compatify/ai-sdk` and add its `checkCompatibility()` tool.
+   The packages called just `compatify` on npm and PyPI are not ours.
+3. Run a check:
+
+   ```js
+   import { Compatify } from "@compatify/sdk";
+
+   const result = await new Compatify().check({ accessory: "HP 67XL ink", device: "HP DeskJet 2755e" });
+   ```
+
+   ```python
+   from compatify_sdk import Compatify
+
+   result = Compatify().check(accessory="HP 67XL ink", device="HP DeskJet 2755e")
+   ```
+
+4. Read `result.answer`. It is `yes`, `no` or `unknown`. Show unknown as "couldn't confirm". It is not a no.
+5. Show `result.source` and "Compatibility data by Compatify" with a link to https://compatify.io.
+
+For any other language, send `POST https://api.compatify.io/v1/query` with `Authorization: Bearer <key>` and `{"query": "Does HP 67XL ink work with HP DeskJet 2755e?"}`. The answer is unknown when `compatible` is null, `confidence` is under 0.7, `under_review` is true or the status is 404.
 
 - Guides with full code: https://github.com/CompatifyIO/compatify-plugin
 - A store chatbot to copy: https://github.com/CompatifyIO/store-chatbot

@@ -9,6 +9,38 @@ Compatify checks whether an accessory, part or refill works with a device or app
 1. Get an API key at https://compatify.io/signup
 2. Save it on your server as `COMPATIFY_API_KEY`. Never put it in a web page or a mobile app.
 
+## Use a package
+
+JavaScript or TypeScript:
+
+```bash
+npm install @compatify/sdk
+```
+
+```js
+import { Compatify } from "@compatify/sdk";
+
+const result = await new Compatify().check({ accessory: "HP 67XL ink", device: "HP DeskJet 2755e" });
+console.log(result.answer, result.source);
+```
+
+Python:
+
+```bash
+pip install compatify-sdk
+```
+
+```python
+from compatify_sdk import Compatify
+
+result = Compatify().check(accessory="HP 67XL ink", device="HP DeskJet 2755e")
+print(result.answer, result.source)
+```
+
+`answer` is `yes`, `no` or `unknown`. The packages called just `compatify` on npm and PyPI are not ours.
+
+To call the API yourself, use the steps below.
+
 ## Ask a question
 
 ```bash

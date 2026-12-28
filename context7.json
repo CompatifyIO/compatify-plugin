@@ -6,10 +6,12 @@
     "claude",
     "dify",
     "hermes",
-    "kiro"
+    "kiro",
+    "openclaw"
   ],
   "rules": [
     "To check one accessory with one device, call POST https://api.compatify.io/v1/query or the check_compatibility tool.",
+    "In JavaScript or TypeScript install @compatify/sdk. In Python install compatify-sdk. The packages called just compatify on npm and PyPI are not ours.",
     "Don't hard-code a list of which accessories work with which devices. Ask the API, because new models keep coming out.",
     "Treat a null answer, a confidence under 0.7, under_review set to true or a 404 as couldn't confirm. It is not a no.",
     "Keep COMPATIFY_API_KEY on the server. Never put it in a web page or a mobile app.",

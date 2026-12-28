@@ -57,9 +57,10 @@ In the Powers panel click **Add Custom Power**, then **Import power from GitHub*
 **Pi**
 
 ```bash
-pi mcp add compatify --url https://mcp.compatify.io/mcp
-pi mcp login compatify
+pi install npm:pi-compatify
 ```
+
+Then set your [API key](https://compatify.io/signup) as `COMPATIFY_API_KEY` before you start Pi.
 
 **OpenClaw**
 
@@ -90,7 +91,7 @@ See [llms-install.md](llms-install.md).
 | App | How to add it |
 | --- | --- |
 | Antigravity, Windsurf | In `mcp_config.json`, under `mcpServers`: `"compatify": { "serverUrl": "https://mcp.compatify.io/mcp" }` |
-| Gemini CLI | `gemini mcp add --scope user --transport http compatify https://mcp.compatify.io/mcp` |
+| Gemini CLI | `gemini extensions install https://github.com/CompatifyIO/compatify-plugin` |
 | LM Studio | [Add to LM Studio](https://lmstudio.ai/install-mcp?name=compatify&config=eyJ1cmwiOiJodHRwczovL21jcC5jb21wYXRpZnkuaW8vbWNwIn0%3D) |
 | OpenCode | `opencode mcp add compatify --url https://mcp.compatify.io/mcp` |
 | Replit | [Add to Replit](https://replit.com/integrations?mcp=eyJkaXNwbGF5TmFtZSI6IkNvbXBhdGlmeSIsImJhc2VVcmwiOiJodHRwczovL21jcC5jb21wYXRpZnkuaW8vbWNwIn0%3D) |
@@ -107,6 +108,15 @@ npx skills add CompatifyIO/compatify-plugin
 The first time you use it, a page opens to sign in with your Compatify account.
 
 ## Build it into your app
+
+| For | Install |
+| --- | --- |
+| JavaScript and TypeScript | `npm install @compatify/sdk` |
+| Python | `pip install compatify-sdk` |
+| Vercel AI SDK | `npm install @compatify/ai-sdk` |
+| LangChain | `pip install langchain-compatify` |
+
+The packages called just `compatify` on npm and PyPI are not ours. See the [SDKs](https://github.com/CompatifyIO/compatify-sdk).
 
 - [Store chatbot](https://github.com/CompatifyIO/store-chatbot), a working AI shopping assistant you can copy
 - [How to check if an accessory works with a device in your app](check-accessory-compatibility.md)
@@ -149,7 +159,7 @@ Both tools only read. They don't change anything in your accounts or files.
 
 The device and accessory names in the question go to Compatify so it can answer. This plugin runs no code on your computer. See the [privacy policy](https://compatify.io/privacy).
 
-If you use the skill that adds the check to your own app, that app sends its questions to the Compatify API at `api.compatify.io` with your own key. For the Vercel AI SDK it can use our npm package, `@compatify/ai-sdk`.
+If you use the skill that adds the check to your own app, that app sends its questions to the Compatify API at `api.compatify.io` with your own key. It can use our packages for JavaScript, Python, the Vercel AI SDK and LangChain.
 
 ## Links
 
