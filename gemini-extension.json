@@ -5,7 +5,7 @@
   "mcpServers": {
     "compatify": {
       "type": "http",
-      "url": "https://mcp.compatify.io/mcp"
+      "url": "https://mcp.compatify.io/mcp/gemini-cli"
     }
   }
 }
