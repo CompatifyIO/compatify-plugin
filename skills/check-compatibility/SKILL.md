@@ -18,6 +18,28 @@ Compatify answers one question: does this accessory work with this device? Each 
 2. Check the pair. For several accessories, check each one.
 3. Give the answer in plain words. Say yes or no first, then any condition, then the source by name.
 
+## Without the tools: the HTTP API
+
+Use `https://api.compatify.io` when the agent can't connect to the MCP server. It takes a Compatify API key as `Authorization: Bearer <key>` (get one at https://compatify.io/signup), or no key and an x402 wallet that pays per answer in USDC on Base.
+
+Ask in plain language when you have product names:
+
+```bash
+curl -X POST https://api.compatify.io/v1/query \
+  -H "Content-Type: application/json" \
+  -d '{"query": "Does the Spigen Liquid Air S24 case fit the Samsung Galaxy S24?"}'
+```
+
+Other paid routes take the canonical ids an earlier answer returned:
+
+- `POST /v1/compatibility` with `device_id` and `accessory_id`
+- `GET /v1/compatible-accessories` with `device_id`, and `category` to narrow it
+- `GET /v1/printer-compatibility` with `printer_id` and `cartridge_id`
+- `GET /v1/compatible-cartridges` with `printer_id`
+- `GET /v1/pc-compatibility` with `component_a_id` and `component_b_id`
+
+Without a key, each of these answers `402 Payment Required` with the price and the payment terms. Pay with an x402 v2 client and resend the same request with the `PAYMENT-SIGNATURE` header. Current prices are at `GET https://api.compatify.io/v1/pricing`, which is free. Check the quoted price against the user's spending limit before paying. You are charged only when `compatible` is `true` or `false`, or a list has at least one result. A `200` with no `PAYMENT-RESPONSE` header means nothing was taken, and the same signed payment can be sent again until it expires. A wallet has a daily limit of unanswered `/v1/query` calls, and each paid answer allows five more; past it that route answers `429 unanswered_limit` with a `Retry-After`, and the other routes still work.
+
 ## Reading the answer
 
 - `compatible` true means it works. Mention any limit in the notes.
