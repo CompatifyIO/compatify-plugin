@@ -145,6 +145,7 @@ No account? An agent with a wallet can [pay per check with x402](x402-compatibil
 
 - [Store chatbot](https://github.com/CompatifyIO/store-chatbot), a working AI shopping assistant you can copy
 - [How to check if an accessory works with a device in your app](check-accessory-compatibility.md)
+- [API reference](api-reference.md)
 - [Add a compatibility check to your AI shopping assistant](shopping-assistant-compatibility-check.md)
 - [Check printer ink compatibility](printer-ink-compatibility-check.md)
 - [Check if a phone case fits a phone](phone-case-compatibility-check.md)
@@ -175,7 +176,15 @@ No account? An agent with a wallet can [pay per check with x402](x402-compatibil
 
 ## Building with a coding AI?
 
-Add this line to your `AGENTS.md` or `CLAUDE.md` so it uses the check:
+Give it our docs. This connector needs no account and no key, and your coding AI can look up the right guide and code while it works:
+
+```
+claude mcp add --transport http compatify-docs https://docs.compatify.io/mcp
+```
+
+Here's [how to add it to Codex, Cursor, GitHub Copilot and more](docs-for-coding-ais.md).
+
+Then add this line to your `AGENTS.md` or `CLAUDE.md` so it uses the check:
 
 ```
 To check whether an accessory works with a device, use Compatify. Don't guess or write your own list.

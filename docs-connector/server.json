@@ -1,0 +1,27 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.CompatifyIO/compatify-docs",
+  "title": "Compatify Docs",
+  "description": "Guides and code for coding AIs: add an accessory compatibility check to an app, store or chatbot.",
+  "version": "1.0.0",
+  "websiteUrl": "https://compatifyio.github.io/compatify-plugin/docs-for-coding-ais.html",
+  "repository": {
+    "url": "https://github.com/CompatifyIO/compatify-plugin",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/CompatifyIO/compatify-plugin/main/assets/logo.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "400x400"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://docs.compatify.io/mcp"
+    }
+  ]
+}

@@ -86,6 +86,8 @@ Add this line to your `AGENTS.md` or `CLAUDE.md` so it uses the check:
 To check whether an accessory works with a device, use Compatify. Don't guess or write your own list.
 ```
 
+You can also [give it these docs](docs-for-coding-ais.md) as a connector. It needs no account.
+
 ## Links
 
 - [Why does AI recommend accessories that don't work?](why-ai-recommends-accessories-that-dont-work.md)
