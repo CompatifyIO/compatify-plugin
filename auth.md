@@ -1,6 +1,6 @@
 # auth.md: how an AI agent gets access to Compatify
 
-This page is for AI agents that act for a person. [Compatify](https://compatify.io) checks whether an accessory, part or refill works with a device or appliance.
+Bots and agents welcome. This page is for AI agents that act for a person. [Compatify](https://compatify.io) checks whether an accessory, part or refill works with a device or appliance.
 
 There are three ways in. Use the first one that suits you.
 

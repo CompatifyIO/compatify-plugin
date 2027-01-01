@@ -2,6 +2,8 @@
 
 Check it works before you sell it, recommend it or buy it.
 
+**[Bots and agents welcome](https://docs.compatify.io).** Here's [every way in](auth.md).
+
 Compatify tells an AI assistant or app whether an accessory, part or refill works with a device or appliance: chargers, cases, ink, filters, coffee pods, mounts and more. Every answer has a verdict, a confidence score and the name of the source it was checked against. If it can't confirm a match, it says so.
 
 ## Try asking
@@ -142,8 +144,6 @@ UCP is the open standard that lets AI agents shop at online stores. Our [product
 The packages called just `compatify` on npm and PyPI are not ours. See the [SDKs](https://github.com/CompatifyIO/compatify-sdk).
 
 No account? An agent with a wallet can [pay per check with x402](x402-compatibility-check.md).
-
-Is an AI agent setting this up for someone? Point it to [auth.md](auth.md). It lists every way in.
 
 - [Store chatbot](https://github.com/CompatifyIO/store-chatbot), a working AI shopping assistant you can copy
 - [How to check if an accessory works with a device in your app](check-accessory-compatibility.md)

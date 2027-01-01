@@ -70,6 +70,16 @@ Tell your coding AI:
 Use Compatify to add a check to my store's chatbot, so it only recommends accessories that work with the customer's device.
 ```
 
+## No connector?
+
+Any AI that can open a web address can search the same guides. Put your question at the end:
+
+```
+https://docs.compatify.io/.well-known/search?q=check+a+phone+case+in+my+chatbot
+```
+
+Every guide also opens as plain text. Add `.md` to its name, such as https://docs.compatify.io/openai.md.
+
 ## Make it a habit
 
 Add this line to your `AGENTS.md` or `CLAUDE.md` so your coding AI uses the check every time:

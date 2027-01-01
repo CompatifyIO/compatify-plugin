@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compatify docs: bots and agents welcome</title>
+<meta name="description" content="{{what}}">
+<link rel="canonical" href="https://docs.compatify.io/">
+<link rel="alternate" type="text/markdown" href="https://docs.compatify.io/index.md" title="This page as plain text">
+<link rel="icon" type="image/png" href="{{logo}}">
+<meta name="agent:instructions" content="To find something fast, search these docs with the endpoint. It returns the best parts of our guides as Markdown.">
+<meta name="agent:endpoint" content="https://docs.compatify.io/.well-known/search?q={query}">
+<meta name="agent:method" content="GET">
+<meta name="agent:documentation" content="https://docs.compatify.io/index.md">
+<meta name="theme-color" content="#2563eb">
+<meta property="og:title" content="Compatify docs: bots and agents welcome">
+<meta property="og:description" content="{{what}}">
+<meta property="og:url" content="https://docs.compatify.io/">
+<meta property="og:image" content="{{logo}}">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=Martian+Mono:wdth,wght@75..112.5,100..800&amp;display=swap">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { font: 400 18px/1.5 Archivo, Arial, sans-serif; color: #0b1533; background: #fff; -webkit-font-smoothing: antialiased; }
+ul, dl { list-style: none; }
+a { color: inherit; text-decoration-color: #7aa3ff; text-decoration-thickness: 2px; text-underline-offset: .18em; }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 3px solid #0b1533; outline-offset: 3px; border-radius: 4px; }
+.in { max-width: 1160px; margin: 0 auto; padding-left: 40px; padding-right: 40px; }
+h2 { font-size: 46px; line-height: 1.05; font-weight: 800; font-stretch: 114%; letter-spacing: -.035em; }
+h3 { font-size: 25px; line-height: 1.2; font-weight: 800; font-stretch: 110%; letter-spacing: -.025em; }
+.soft { color: #38435f; }
+code, input { font: 500 15px/1.5 "Martian Mono", Consolas, monospace; font-stretch: 75%; }
+
+.porch { background: linear-gradient(#2563eb calc(100% - 106px), #fff 0); color: #fff; padding-bottom: 34px; }
+.top { display: flex; align-items: center; gap: 30px; height: 88px; font-weight: 600; font-size: 16px; }
+.top a { text-decoration: none; }
+.top a:focus-visible { outline-color: #fff; }
+.logo { display: flex; align-items: center; gap: 11px; margin-right: auto; font-weight: 800; font-size: 22px; font-stretch: 112%; letter-spacing: -.02em; }
+.logo b { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #fff; color: #2563eb; line-height: 1; }
+.step { perspective: 1100px; padding-top: 22px; }
+.mat { position: relative; padding: 54px 20px 58px; text-align: center; font-size: clamp(30px, 8.5vw, 106px); line-height: 1; font-weight: 800; font-stretch: 118%; letter-spacing: -.035em; color: #1b2030; background: #c79a5b url("{{coir}}"); transform: rotateX(24deg); box-shadow: 0 3px 0 #8d6735, 0 34px 34px -10px rgba(8, 20, 64, .5); }
+.mat::before { content: ""; position: absolute; inset: 16px; border: 5px solid #1b2030; opacity: .86; }
+.mat span { position: relative; display: inline-block; max-width: 10.4em; filter: url(#print); }
+
+.what { padding-top: 22px; padding-bottom: 72px; font-size: 24px; line-height: 1.42; }
+.what p { max-width: 40em; }
+
+.doors { padding-bottom: 76px; }
+.doors li { display: grid; grid-template-columns: 290px minmax(0, 1fr) 410px; gap: 16px 36px; align-items: start; padding: 30px 0; border-top: 2px solid #d3dcf5; }
+.doors ul { margin-top: 30px; border-bottom: 2px solid #d3dcf5; }
+.copy { display: flex; align-items: stretch; border-radius: 12px; background: #e8eeff; overflow: hidden; }
+.copy code { flex: 1; min-width: 0; padding: 14px 16px; overflow-wrap: anywhere; }
+.copy button { flex: none; width: 84px; border: 0; background: #0b1533; color: #fff; font: 700 15px/1 Archivo, Arial, sans-serif; cursor: pointer; }
+.copy button:focus-visible { outline: 3px solid #7aa3ff; outline-offset: -5px; border-radius: 12px; }
+
+.ask { background: #0b1533; color: #fff; padding: 70px 0 74px; }
+.ask p { max-width: 42em; margin-top: 16px; font-size: 20px; color: #c4cfe8; }
+.ask form { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 6px; margin-top: 32px; }
+.ask label { font: 500 17px/1.5 "Martian Mono", Consolas, monospace; font-stretch: 75%; overflow-wrap: anywhere; }
+.ask input { flex: 1 1 380px; min-width: 0; height: 56px; padding: 0 18px; border: 0; border-radius: 12px; background: #fff; color: #0b1533; font-size: 17px; }
+.ask button { height: 56px; margin-left: 8px; padding: 0 26px; border: 0; border-radius: 12px; background: #2563eb; color: #fff; font: 700 18px/1 Archivo, Arial, sans-serif; cursor: pointer; }
+.ask :focus-visible { outline-color: #7aa3ff; }
+
+.guides { padding-top: 74px; padding-bottom: 80px; }
+.names { margin-top: 20px; font-size: 31px; line-height: 1.5; font-weight: 700; font-stretch: 106%; letter-spacing: -.02em; }
+.names li { display: inline; }
+.names li:not(:last-child)::after { content: ", "; }
+.names a { white-space: nowrap; }
+.sets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 56px; margin-top: 60px; }
+.sets ul { margin-top: 14px; }
+.sets li { padding: 5px 0; }
+
+.files { background: #e8eeff; padding: 70px 0 74px; }
+.files dl { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 14px 40px; margin-top: 28px; }
+.files dt { overflow-wrap: anywhere; }
+
+footer { display: flex; flex-wrap: wrap; gap: 10px 32px; padding-top: 36px; padding-bottom: 44px; font-size: 16px; }
+footer span { margin-right: auto; }
+
+@media (max-width: 980px) {
+  .doors li { grid-template-columns: 1fr; gap: 12px; }
+  .files dl { grid-template-columns: 1fr; gap: 4px; }
+  .files dd { margin-bottom: 14px; }
+}
+@media (max-width: 640px) {
+  .in { padding-left: 22px; padding-right: 22px; }
+  .top { gap: 20px; }
+  .top .wide { display: none; }
+  h2 { font-size: 36px; }
+  .porch { background: linear-gradient(#2563eb calc(100% - 72px), #fff 0); }
+  .mat { padding: 34px 10px 36px; }
+  .mat::before { inset: 11px; border-width: 4px; }
+  .what { font-size: 20px; padding-bottom: 56px; }
+  .names { font-size: 24px; }
+  .sets { grid-template-columns: 1fr; gap: 36px; margin-top: 44px; }
+  .ask button { width: 100%; margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="print" x="-2%" y="-5%" width="104%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<header class="porch">
+  <div class="in top">
+    <a class="logo" href="https://compatify.io"><b aria-hidden="true">C</b>Compatify</a>
+    <a class="wide" href="https://compatify.io/docs">Full docs</a>
+    <a class="wide" href="{{repo}}">GitHub</a>
+    <a href="https://compatify.io/signup">Get an API key</a>
+  </div>
+  <div class="in step"><h1 class="mat"><span>Bots and agents welcome</span></h1></div>
+</header>
+<main>
+  <div class="in what"><p>{{what}}</p></div>
+
+  <section class="in doors">
+    <h2>Pick your way in</h2>
+    <ul>
+{{doors}}
+    </ul>
+  </section>
+
+  <section class="ask">
+    <div class="in">
+      <h2>Ask the docs</h2>
+      <p>Put your question at the end of this address and you get the best parts of our guides, with code. It needs no account and no key.</p>
+      <form action="/.well-known/search">
+        <label for="q">docs.compatify.io/.well-known/search?q=</label>
+        <input id="q" name="q" value="check a phone case in my chatbot" autocomplete="off">
+        <button>See what a bot gets</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="in guides">
+    <h2>Add it to what you use</h2>
+    <ul class="names">
+{{names}}
+    </ul>
+    <div class="sets">
+{{sets}}
+    </div>
+  </section>
+
+  <section class="files">
+    <div class="in">
+      <h2>Files for bots</h2>
+      <dl>
+{{files}}
+      </dl>
+    </div>
+  </section>
+</main>
+<footer class="in">
+  <span>Questions: <a href="mailto:hello@compatify.io">hello@compatify.io</a></span>
+  <a href="https://compatify.io/terms">Terms of Data Use</a>
+  <a href="https://status.compatify.io">Status</a>
+  <a href="https://compatify.io/privacy">Privacy</a>
+</footer>
+<script>
+document.querySelectorAll(".copy button").forEach((button) => button.addEventListener("click", async () => {
+  await navigator.clipboard.writeText(button.previousElementSibling.textContent);
+  button.textContent = "Copied";
+  setTimeout(() => { button.textContent = "Copy"; }, 2000);
+}));
+</script>
+</body>
+</html>
