@@ -378,26 +378,33 @@ Page: https://compatifyio.github.io/compatify-plugin/auth.html
 
 # auth.md: how an AI agent gets access to Compatify
 
-Bots and agents welcome. This page is for AI agents that act for a person. [Compatify](https://compatify.io) checks whether an accessory, part or refill works with a device or appliance.
+Bots and agents welcome. You are an agent acting for a person. This page tells you how to register, sign in and use what you get. [Compatify](https://compatify.io) checks whether an accessory, part or refill works with a device or appliance.
 
-There are three ways in. Use the first one that suits you.
+## Supported methods
 
-| Way in | Use it when | What the person does |
-| --- | --- | --- |
-| Connector | You support MCP | Signs in once, on a page that opens |
-| Pay per check | You have a wallet with USDC | Agrees to the price |
-| API key | You write code or call the API yourself | Creates a key and saves it for you |
+Use the first one that suits you.
 
-## Connector
+| Method | Use it when | Where to register | What the person does |
+| --- | --- | --- | --- |
+| Connector with OAuth | You support MCP | `https://paradisiacal-staircase-64.authkit.app/oauth2/register` | Signs in once, on a page that opens |
+| Pay per check with x402 | You have a wallet with USDC | Nowhere. There's no account | Agrees to the price |
+| API key | You write code or call the API yourself | https://compatify.io/signup | Creates a key and saves it for you |
 
-1. Connect to `https://mcp.compatify.io/mcp`. It's Streamable HTTP with OAuth.
-2. Read the sign-in details at `https://mcp.compatify.io/.well-known/oauth-protected-resource` and register your client with the server named there.
-3. Send the person to the sign-in page. They need a Compatify account.
-4. Send the token with each request as `Authorization: Bearer <token>`.
+## Connector with OAuth
+
+Most MCP libraries do steps 2 to 4 for you.
+
+1. Connect to `https://mcp.compatify.io/mcp`. It's Streamable HTTP.
+2. Register yourself as a client. The registration endpoint is `POST https://paradisiacal-staircase-64.authkit.app/oauth2/register` and any agent can use it.
+3. Send the person to the sign-in page at `https://paradisiacal-staircase-64.authkit.app/oauth2/authorize`. They need a Compatify account. Use PKCE with `S256` and set `resource` to `https://mcp.compatify.io/mcp`.
+4. Trade the code for a token at `https://paradisiacal-staircase-64.authkit.app/oauth2/token`.
+5. Send the token with each request as `Authorization: Bearer <token>`.
+
+If one of these addresses stops working, read the current ones from `https://mcp.compatify.io/.well-known/oauth-protected-resource`.
 
 You then have two tools, `check_compatibility` and `get_compatible_accessories`. Both only read.
 
-## Pay per check
+## Pay per check with x402
 
 No account and no key. Send your question to `https://api.compatify.io/v1/query` without a key. The API answers 402 with the price and where to pay. Show the person the price, pay in USDC on Base, Polygon or Solana with [x402](https://www.x402.org) and send the question again.
 
@@ -416,7 +423,11 @@ curl https://api.compatify.io/v1/query \
   -d '{"query": "Does HP 67XL ink work with HP DeskJet 2755e?"}'
 ```
 
-Keep the key on a server. Never put it in a web page or a mobile app.
+## Use the credential
+
+- Send a token or a key only in the `Authorization` header, and only to `mcp.compatify.io` or `api.compatify.io`.
+- Keep it on a server or in a secret store. Never put it in a web page, a mobile app, a log or a chat.
+- A 401 means it's no longer good. Don't send the same one again.
 
 ## What you can't do yet
 
