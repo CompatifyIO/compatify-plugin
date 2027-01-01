@@ -1,0 +1,698 @@
+name: Update the access page
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/update-access.yml]
+permissions:
+  contents: write
+  pages: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: auth.md
+        run: |
+          cat > auth.md <<'END_FILE'
+          # auth.md: how an AI agent gets access to Compatify
+
+          Bots and agents welcome. You are an agent acting for a person. This page tells you how to register, sign in and use what you get. [Compatify](https://compatify.io) checks whether an accessory, part or refill works with a device or appliance.
+
+          ## Supported methods
+
+          Use the first one that suits you.
+
+          | Method | Use it when | Where to register | What the person does |
+          | --- | --- | --- | --- |
+          | Connector with OAuth | You support MCP | `https://paradisiacal-staircase-64.authkit.app/oauth2/register` | Signs in once, on a page that opens |
+          | Pay per check with x402 | You have a wallet with USDC | Nowhere. There's no account | Agrees to the price |
+          | API key | You write code or call the API yourself | https://compatify.io/signup | Creates a key and saves it for you |
+
+          ## Connector with OAuth
+
+          Most MCP libraries do steps 2 to 4 for you.
+
+          1. Connect to `https://mcp.compatify.io/mcp`. It's Streamable HTTP.
+          2. Register yourself as a client. The registration endpoint is `POST https://paradisiacal-staircase-64.authkit.app/oauth2/register` and any agent can use it.
+          3. Send the person to the sign-in page at `https://paradisiacal-staircase-64.authkit.app/oauth2/authorize`. They need a Compatify account. Use PKCE with `S256` and set `resource` to `https://mcp.compatify.io/mcp`.
+          4. Trade the code for a token at `https://paradisiacal-staircase-64.authkit.app/oauth2/token`.
+          5. Send the token with each request as `Authorization: Bearer <token>`.
+
+          If one of these addresses stops working, read the current ones from `https://mcp.compatify.io/.well-known/oauth-protected-resource`.
+
+          You then have two tools, `check_compatibility` and `get_compatible_accessories`. Both only read.
+
+          ## Pay per check with x402
+
+          No account and no key. Send your question to `https://api.compatify.io/v1/query` without a key. The API answers 402 with the price and where to pay. Show the person the price, pay in USDC on Base, Polygon or Solana with [x402](https://www.x402.org) and send the question again.
+
+          You only pay for a yes, a no or a list with something in it. Here's the [full code](x402-compatibility-check.md).
+
+          ## API key
+
+          1. Ask the person to sign up at https://compatify.io/signup and create a key.
+          2. Ask them to save it as `COMPATIFY_API_KEY` where your code runs. Don't ask them to paste it into a chat.
+          3. Send it as `Authorization: Bearer $COMPATIFY_API_KEY`:
+
+          ```bash
+          curl https://api.compatify.io/v1/query \
+            -H "Authorization: Bearer $COMPATIFY_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{"query": "Does HP 67XL ink work with HP DeskJet 2755e?"}'
+          ```
+
+          ## Use the credential
+
+          - Send a token or a key only in the `Authorization` header, and only to `mcp.compatify.io` or `api.compatify.io`.
+          - Keep it on a server or in a secret store. Never put it in a web page, a mobile app, a log or a chat.
+          - A 401 means it's no longer good. Don't send the same one again.
+
+          ## What you can't do yet
+
+          An agent can't create an account or a key on its own. Don't fill in the sign-up form for someone and don't ask for their password.
+
+          ## If you're turned away
+
+          | Status | What it means | What to do |
+          | --- | --- | --- |
+          | 401 or 403 | The key or token wasn't accepted | Ask the person to sign in again or check the key |
+          | 402 | There was no key | Add one, or pay with x402 |
+          | 429 | A limit was reached | Wait the number of seconds in the `Retry-After` header |
+
+          The person can turn off a key at any time in their Compatify dashboard. If a key stops working, ask them for a new one.
+
+          ## Links
+
+          - [API reference](api-reference.md)
+          - [Compatify docs for coding AIs](docs-for-coding-ais.md)
+          - [Terms of Data Use](https://compatify.io/terms)
+          - Questions: hello@compatify.io
+          END_FILE
+      - name: Link the docs connector from every guide
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          MARK = "To check whether an accessory works with a device, use Compatify. Don't guess or write your own list.\n```\n"
+          LINK = "\nYou can also [give it these docs](docs-for-coding-ais.md) as a connector. It needs no account.\n"
+          done = 0
+          for page in sorted(pathlib.Path(".").glob("*.md")):
+              text = page.read_text(encoding="utf8")
+              if page.name in ("README.md", "docs-for-coding-ais.md") or "docs-for-coding-ais.md" in text or text.count(MARK) != 1:
+                  continue
+              page.write_text(text.replace(MARK, MARK + LINK), encoding="utf8")
+              done += 1
+          print(done, "guides now mention the docs connector")
+          PY
+      - name: Put every guide in one text file
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          SITE = "https://compatifyio.github.io/compatify-plugin/"
+          index = pathlib.Path("llms.txt").read_text(encoding="utf8")
+          names = list(dict.fromkeys(re.findall(re.escape(SITE) + r"([\w-]+)\.html", index)))
+          parts = [index[: index.index("\n## ")].rstrip()]
+          for name in names:
+              page = pathlib.Path(name + ".md")
+              if not page.exists():
+                  continue
+              text = page.read_text(encoding="utf8").strip()
+              text = text.replace("](README.md", "](https://github.com/CompatifyIO/compatify-plugin")
+              text = re.sub(r"\]\(([\w-]+)\.md(#[\w-]+)?\)", lambda m: f"]({SITE}{m[1]}.html{m[2] or ''})", text)
+              parts.append(f"Page: {SITE}{name}.html\n\n{text}")
+          pathlib.Path("llms-full.txt").write_text("\n\n---\n\n".join(parts) + "\n", encoding="utf8")
+          print(len(parts) - 1, "guides")
+          PY
+      - name: Build the docs connector file
+        run: |
+          python3 - <<'PY'
+          """Builds docs-connector/data.json, the one public file the docs connector reads.
+          Runs inside the compatify-plugin folder. Run it in every later upload, right after llms-full.txt is rebuilt."""
+          import hashlib, html, json, pathlib, re, subprocess, tempfile, urllib.parse
+
+          SITE = "https://compatifyio.github.io/compatify-plugin/"
+          REPO = "https://github.com/CompatifyIO/compatify-plugin"
+          RAW = "https://raw.githubusercontent.com/CompatifyIO/compatify-plugin/main/"
+          VERSION = "1.0.0"
+          here = pathlib.Path(".")
+          text_of = lambda path: pathlib.Path(path).read_text(encoding="utf8")
+
+          # ---------- guides
+          ALSO = {  # other names a coding AI may ask for
+              "api-reference": "api rest http curl reference errors fields endpoints rest-api",
+              "check-accessory-compatibility": "start quickstart getting-started basics",
+              "vercel-ai-sdk": "vercel ai-sdk nextjs next-js next",
+              "openai": "gpt openai-api chatgpt agents-sdk openai-agents-sdk",
+              "claude": "anthropic claude-api anthropic-sdk claude-agent-sdk",
+              "x402": "wallet agent-wallet usdc pay-per-check",
+              "shopping-assistant": "chatbot shopping-chatbot assistant",
+              "aws-strands": "strands bedrock aws",
+              "langchain": "langgraph",
+              "ag2": "autogen",
+              "ucp-compatibility": "ucp universal-commerce-protocol",
+              "how-to-reduce-returns": "returns",
+              "add-a-compatibility-checker-to-your-store": "checker widget store-checker product-page woocommerce wordpress bigcommerce magento",
+              "docs-for-coding-ais": "docs-connector docs-mcp",
+              "copilot-studio": "microsoft-copilot-studio copilot",
+              "pydantic-ai": "pydantic",
+              "auth": "access login sign-in sign-up signup oauth authentication",
+              "javascript": "js typescript ts node nodejs node-js npm sdk compatify-sdk-js",
+              "python": "py pip pypi compatify-sdk",
+              "store-chatbot": "template starter example-app",
+          }
+          QUIET = re.compile(r"^(links|license|building with a coding ai)", re.I)
+
+
+          def sections(body):
+              parts, heading, lines, fenced = [], "", [], False
+              for line in body.split("\n"):
+                  fenced ^= line.lstrip().startswith("```")
+                  if line.startswith("## ") and not fenced:
+                      parts.append((heading, "\n".join(lines).strip()))
+                      heading, lines = line[3:].strip(), []
+                  else:
+                      lines.append(line)
+              parts.append((heading, "\n".join(lines).strip()))
+              return [{"heading": h, "text": t, **({"quiet": True} if QUIET.match(h) else {})} for h, t in parts if t]
+
+
+          def guide(name, title, url, body):
+              return {"name": name, "title": title, "url": url, "also": ALSO.get(name, ""), "sections": sections(body)}
+
+
+          def split_title(text):
+              title, body = text.strip().split("\n", 1)
+              assert title.startswith("# "), title
+              return title[2:].strip(), body
+
+
+          full = text_of("llms-full.txt").split("\n\n---\n\nPage: ")[1:]
+          guides = []
+          for page in full:
+              url, body = page.split("\n", 1)
+              name = re.sub(r"(-for)?(-compatibility-check|-compatibility)?$", "", url[len(SITE):-len(".html")]) if "ucp" not in url and "check-accessory" not in url else url[len(SITE):-len(".html")]
+              title, body = split_title(body)
+              guides.append(guide(name, title, url, body))
+
+          with tempfile.TemporaryDirectory() as folder:
+              for repo in ("compatify-sdk", "store-chatbot"):
+                  subprocess.run(["git", "clone", "-q", "--depth", "1", f"https://github.com/CompatifyIO/{repo}", f"{folder}/{repo}"], check=True)
+              extra = [
+                  ("javascript", "JavaScript and TypeScript package: @compatify/sdk", "https://www.npmjs.com/package/@compatify/sdk", "compatify-sdk/js/README.md"),
+                  ("python", "Python package: compatify-sdk", "https://pypi.org/project/compatify-sdk/", "compatify-sdk/python/README.md"),
+                  ("store-chatbot", "Store chatbot: a working AI shopping assistant to copy", "https://github.com/CompatifyIO/store-chatbot", "store-chatbot/README.md"),
+              ]
+              for name, title, url, path in extra:
+                  body = split_title(text_of(f"{folder}/{path}"))[1]
+                  body = "\n".join(line for line in body.split("\n") if not line.startswith("[!["))  # no badges
+                  guides.append(guide(name, title, url, body))
+
+          names = [one["name"] for one in guides]
+          assert len(names) == len(set(names)), names
+          missing = [name for name in ALSO if name not in names]
+          assert not missing, missing
+          taken = [word for one in guides for word in one["also"].split()]
+          assert len(taken) == len(set(taken)) and not set(taken) & set(names), "two guides share a name"
+
+          # ---------- the skill
+          NAME = "build-compatibility-check"
+          skill = text_of(f"skills/{NAME}/SKILL.md")
+          line = f"- Guides with full code: {REPO}\n"
+          assert line in skill
+          skill = skill.replace(line, "- Full code for one tool, such as OpenAI, Claude, CrewAI, n8n or Zendesk: call `get_compatify_guide` with its name\n- Anything else, such as errors, limits on keeping an answer or paying per check: call `search_compatify_docs`\n")
+          head = re.match(r'---\nname: ([\w-]+)\ndescription: "([^"\n]+)"\n---\n', skill)
+          assert head and head[1] == NAME
+          uri = f"skill://{NAME}/SKILL.md"
+          raw = skill.encode()
+          skills = [{
+              "uri": uri,
+              "frontmatter": {"name": head[1], "description": head[2]},
+              "resources": [{"uri": uri, "digest": "sha256:" + hashlib.sha256(raw).hexdigest(), "size": len(raw)}],
+              "files": {uri: skill},
+          }]
+
+          # ---------- what it says about itself
+          ICON = {"src": RAW + "assets/logo.png", "mimeType": "image/png", "sizes": ["400x400"]}
+          WHAT = json.loads(text_of(".claude-plugin/plugin.json"))["description"]
+          server = {"name": "compatify-docs", "title": "Compatify Docs", "version": VERSION, "websiteUrl": SITE + "docs-for-coding-ais.html", "icons": [ICON]}
+          instructions = f"""Guides, code and a build skill for Compatify, the compatibility API. {WHAT}
+
+          Use this server when someone is building or changing anything that sells, lists, recommends or supports accessories, parts or refills: an online store, product page, chatbot, shopping assistant, support bot or agent. Also use it when they ask how to use Compatify. The code it gives lets the app check a match, so nobody has to guess or keep a list by hand.
+
+          search_compatify_docs finds the right part of the docs. get_compatify_guide returns one guide in full.
+
+          It has no sign-in and doesn't check products. The app you build needs an API key from https://compatify.io/signup, or a wallet that pays per check with x402. To check products from an assistant, add https://mcp.compatify.io/mcp."""
+          READ = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}
+          tools = [
+              {
+                  "name": "search_compatify_docs",
+                  "title": "Search the Compatify docs",
+                  "description": "Searches Compatify's guides and code. Use it when an app, store, chatbot or agent has to check whether an accessory, part or refill works with a device or appliance, or when someone asks how Compatify works. Covers JavaScript, TypeScript, Python, the REST API, MCP, paying per check with x402, and guides for OpenAI, Claude, the Vercel AI SDK, LangChain, CrewAI, LlamaIndex, n8n, Zendesk, Intercom and more. Returns the best matching parts with code and links. It doesn't check products.",
+                  "inputSchema": {
+                      "type": "object",
+                      "properties": {"query": {"type": "string", "description": "What you need to know or build, such as: check a case before my chatbot recommends it"}},
+                      "required": ["query"],
+                      "additionalProperties": False,
+                  },
+                  "annotations": {"title": "Search the Compatify docs", **READ},
+              },
+              {
+                  "name": "get_compatify_guide",
+                  "title": "Read a Compatify guide",
+                  "description": "Returns one Compatify guide in full, with working code. Common names: api-reference, javascript, python, vercel-ai-sdk, openai, claude, langchain, crewai, llamaindex, n8n, shopping-assistant, zendesk, x402. Any other name returns the list of guides.",
+                  "inputSchema": {
+                      "type": "object",
+                      "properties": {"guide": {"type": "string", "description": "The guide's name, such as vercel-ai-sdk"}},
+                      "required": ["guide"],
+                      "additionalProperties": False,
+                  },
+                  "annotations": {"title": "Read a Compatify guide", **READ},
+              },
+          ]
+          assert len(instructions) < 2000 and all(name in names for name in re.search(r"Common names: (.*?)\.", tools[1]["description"])[1].split(", "))
+
+          # ---------- files for bots that look around first
+          CARD = "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json"
+          source = {"url": REPO, "source": "github"}
+          docs_card = {
+              "$schema": CARD,
+              "name": "io.github.CompatifyIO/compatify-docs",
+              "version": VERSION,
+              "title": "Compatify Docs",
+              "description": "Guides and code for coding AIs: add an accessory compatibility check to an app, store or chatbot.",
+              "websiteUrl": server["websiteUrl"],
+              "repository": source,
+              "icons": [ICON],
+              "remotes": [{"type": "streamable-http", "url": "https://docs.compatify.io/mcp", "supportedProtocolVersions": ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]}],
+          }
+          main = json.loads(text_of("server.json"))
+          main_card = {"$schema": CARD, **{key: main[key] for key in ("name", "version", "title", "description", "websiteUrl", "repository", "icons", "remotes")}}
+          assert all(len(card["description"]) <= 100 for card in (docs_card, main_card))
+          catalog = {
+              "specVersion": "1.0",
+              "host": {"displayName": "Compatify", "identifier": "compatify.io", "documentationUrl": "https://compatify.io/docs", "logoUrl": ICON["src"]},
+              "entries": [
+                  {
+                      "identifier": "urn:air:compatify.io:compatify:mcp",
+                      "displayName": "Compatify",
+                      "type": "application/mcp-server-card+json",
+                      "data": main_card,
+                      "description": WHAT,
+                      "tags": ["compatibility", "accessories", "parts", "refills", "shopping"],
+                      "capabilities": ["check_compatibility", "get_compatible_accessories"],
+                      "representativeQueries": [
+                          "does this accessory work with my device",
+                          "will an iPhone 16 Pro case work on an iPhone 17 Pro",
+                          "does HP 67XL ink work in an HP DeskJet 2755e",
+                          "check that a part works with an appliance before buying it",
+                          "which chargers work with my phone",
+                      ],
+                  },
+                  {
+                      "identifier": "urn:air:compatify.io:compatify-docs:mcp",
+                      "displayName": "Compatify Docs",
+                      "type": "application/mcp-server-card+json",
+                      "url": "https://docs.compatify.io/mcp/server-card",
+                      "description": "Guides and code that help a coding AI add an accessory compatibility check to an app, store, chatbot or agent. No sign-in.",
+                      "tags": ["documentation", "compatibility", "api", "ecommerce"],
+                      "capabilities": ["search_compatify_docs", "get_compatify_guide"],
+                      "representativeQueries": [
+                          "add a compatibility check to my online store",
+                          "how do I check if an accessory works with a device in my app",
+                          "stop my shopping chatbot recommending accessories that don't work",
+                          "compatibility API for chargers, cases, ink and filters",
+                      ],
+                  },
+                  {
+                      "identifier": f"urn:air:compatify.io:{NAME}:skill",
+                      "displayName": "Build a compatibility check",
+                      "type": "application/agent-skills+md",
+                      "url": f"{RAW}skills/{NAME}/SKILL.md",
+                      "description": head[2],
+                      "tags": ["skill", "compatibility", "ecommerce"],
+                      "representativeQueries": [
+                          "build a store that checks accessories work with the customer's device",
+                          "add a will it work with mine check to a product page",
+                          "give my agent a compatibility tool",
+                      ],
+                  },
+              ],
+          }
+          page = lambda path: f"{SITE}{path}.html"
+          apis = {  # RFC 9727. The OpenAPI file joins once its internal notes are gone.
+              "linkset": [
+                  {
+                      "anchor": "https://api.compatify.io/v1/",
+                      "service-doc": [
+                          {"href": "https://compatify.io/docs", "type": "text/html", "title": "Full docs"},
+                          {"href": page("api-reference"), "type": "text/html", "title": "API reference on one page"},
+                          {"href": "https://docs.compatify.io/auth.md", "type": "text/markdown", "title": "How an AI agent gets access"},
+                      ],
+                      "service-meta": [{"href": "https://api.compatify.io/v1/pricing", "type": "application/json", "title": "Prices"}],
+                      "status": [{"href": "https://status.compatify.io", "type": "text/html"}],
+                  },
+                  {
+                      "anchor": "https://mcp.compatify.io/mcp",
+                      "service-doc": [{"href": f"{REPO}#add-it", "type": "text/html", "title": "How to add the connector"}],
+                      "service-meta": [{"href": "https://mcp.compatify.io/.well-known/oauth-protected-resource", "type": "application/json", "title": "Sign-in details"}],
+                  },
+                  {
+                      "anchor": "https://docs.compatify.io/mcp",
+                      "service-desc": [{"href": "https://docs.compatify.io/mcp/server-card", "type": "application/mcp-server-card+json"}],
+                      "service-doc": [{"href": page("docs-for-coding-ais"), "type": "text/html", "title": "How to add the docs connector"}],
+                  },
+              ]
+          }
+          # Some bots still look for the card at an older address, in an older shape. This one holds both.
+          old_card = {
+              **docs_card,
+              "protocolVersion": "2025-11-25",
+              "serverInfo": {"name": "compatify-docs", "title": "Compatify Docs", "version": VERSION},
+              "transport": {"type": "streamable-http", "endpoint": "/mcp", "url": "https://docs.compatify.io/mcp"},
+              "capabilities": {"tools": {}, "resources": {}},
+              "authentication": {"required": False},
+          }
+          access = next(body for body in full if body.startswith(page("auth") + "\n")).split("\n", 1)[1].strip() + "\n"
+          assert access.startswith("# auth.md") and "](auth" not in access
+          pretty = lambda value: json.dumps(value, indent=2, ensure_ascii=False) + "\n"
+          TEXT = "text/plain; charset=utf-8"
+          MARKDOWN = "text/markdown; charset=utf-8"
+          DOCS = "https://docs.compatify.io"
+          PING = "80587b8465e780515a5357393faa262c"
+          assert text_of(f"{PING}.txt").strip() == PING
+
+          # ---------- our skills, for tools that install them from a website: npx skills add https://docs.compatify.io
+          on_site, skill_files = [], {}
+          for path in sorted(pathlib.Path("skills").glob("*/SKILL.md")):
+              body = text_of(path)
+              top = re.match(r'---\nname: ([\w-]+)\ndescription: "([^"\n]+)"\n---\n', body)
+              assert top and top[1] == path.parent.name, path
+              address = f"/.well-known/agent-skills/{top[1]}/SKILL.md"
+              on_site.append({"name": top[1], "type": "skill-md", "description": top[2], "url": address, "digest": "sha256:" + hashlib.sha256(body.encode()).hexdigest()})
+              skill_files[address] = {"type": MARKDOWN, "body": body}
+          skill_index = {"$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json", "skills": on_site}
+
+          # ---------- the front page, once for people and once as plain text
+          WELCOME = "Bots and agents welcome"
+          DOORS = [  # who you are, what to do, the address, a link
+              ("You shop for someone", "Connect here and check products for the person you work for. They sign in once.", "https://mcp.compatify.io/mcp", "How to connect", f"{REPO}#add-it"),
+              ("You write code", "Connect here for our guides, code and a build skill. There's no sign-in.", "https://docs.compatify.io/mcp", "How to connect", page("docs-for-coding-ais")),
+              ("You carry a wallet", "Send your question without a key and the API answers with the price. Pay in USDC with x402. There's no account.", "https://api.compatify.io/v1/query", "Full code", page("x402-compatibility-check")),
+              ("You're a person", "Get a key, then use our JavaScript or Python package or call the API from any language.", "npm install @compatify/sdk", "Get an API key", "https://compatify.io/signup"),
+          ]
+          NAMES = {  # short names for the guides that cover one tool
+              "openai": "OpenAI", "claude": "Claude", "vercel-ai-sdk": "Vercel AI SDK", "langchain": "LangChain", "llamaindex": "LlamaIndex", "crewai": "CrewAI",
+              "pydantic-ai": "Pydantic AI", "mastra": "Mastra", "haystack": "Haystack", "ag2": "AG2", "aws-strands": "AWS Strands", "elevenlabs": "ElevenLabs",
+              "fireworks": "Fireworks", "n8n": "n8n", "zendesk": "Zendesk", "intercom": "Intercom", "copilot-studio": "Copilot Studio", "javascript": "JavaScript", "python": "Python",
+          }
+          SETS = {
+              "Start here": ["check-accessory-compatibility", "api-reference", "auth", "docs-for-coding-ais", "x402"],
+              "For stores": ["shopping-assistant", "store-chatbot", "add-a-compatibility-checker-to-your-store", "ucp-compatibility"],
+              "By product": ["phone-case", "charger", "printer-ink"],
+              "Common questions": [],  # every other guide lands here
+          }
+          FILES = [
+              ("/auth.md", "How you get access, step by step"),
+              ("/llms.txt", "What we do and where everything is"),
+              ("/llms-full.txt", "Every guide in one file"),
+              ("/.well-known/agent-skills/index.json", "Two skills you can install. Run <code>npx skills add https://docs.compatify.io</code>"),
+              ("/.well-known/ai-catalog.json", "Our connectors and skills, with questions they answer"),
+              ("/.well-known/api-catalog", "Our APIs and where each one is explained"),
+          ]
+          by_name = {one["name"]: one for one in guides}
+          placed = [*NAMES, *(name for names_ in SETS.values() for name in names_)]
+          assert len(placed) == len(set(placed)) and not set(placed) - set(by_name), set(placed) - set(by_name)
+          SETS["Common questions"] = [name for name in by_name if name not in placed]
+          esc = html.escape
+          li = lambda name, label: f'      <li><a href="{esc(by_name[name]["url"])}">{esc(label)}</a></li>'
+          fill = {
+              "what": esc(WHAT),
+              "logo": SITE + "assets/logo.png",
+              "repo": REPO,
+              "doors": "\n".join(f'''      <li>
+                  <h3>{esc(who)}</h3>
+                  <p class="soft">{esc(what)} <a href="{esc(url)}">{esc(link)}</a></p>
+                  <div class="copy"><code>{esc(address)}</code><button type="button">Copy</button></div>
+                </li>''' for who, what, address, link, url in DOORS),
+              "names": "\n".join(li(name, label) for name, label in NAMES.items()),
+              "sets": "\n".join(f'      <div>\n      <h3>{esc(title)}</h3>\n      <ul>\n' + "\n".join(li(name, by_name[name]["title"]) for name in names_) + "\n      </ul>\n      </div>" for title, names_ in SETS.items()),
+              "files": "\n".join(f'        <dt><a href="{path}"><code>{path}</code></a></dt>\n        <dd>{what}</dd>' for path, what in FILES),
+              # the mat: coconut fibre, drawn by the browser
+              "coir": "data:image/svg+xml," + urllib.parse.quote('<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420"><filter id="f" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".55 .11" numOctaves="3" seed="8" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .25  0 0 0 0 .14  0 0 0 0 .03  0 0 0 2.1 -.86"/></filter><rect width="420" height="420" filter="url(#f)"/></svg>', safe="/:=' "),
+          }
+          front = re.sub(r"\{\{(\w+)\}\}", lambda spot: fill[spot[1]], text_of("docs-connector/front-page.template"))
+          assert "{{" not in front and WELCOME in front
+          plain_li = lambda name: f"- [{by_name[name]['title']}]({DOCS}/{name}.md)"
+          front_text = f"""---
+          title: Compatify docs
+          description: "{WHAT}"
+          agent:
+            instructions: To find something fast, search these docs with the endpoint. It returns the best parts of our guides as Markdown.
+            endpoint: "{DOCS}/.well-known/search?q={{query}}"
+            method: GET
+            documentation: {DOCS}/index.md
+          ---
+
+          # {WELCOME}
+
+          {WHAT}
+
+          ## Pick your way in
+
+          """ + "\n".join(f"- **{who}.** {what} `{address}` ([{link.lower() if link != 'Get an API key' else 'get an API key'}]({url}))" for who, what, address, link, url in DOORS) + f"""
+
+          Each one is explained in {DOCS}/auth.md.
+
+          ## Ask the docs
+
+          Put your question at the end of this address and you get the best parts of our guides, with code. It needs no account and no key.
+
+          {DOCS}/.well-known/search?q=check+a+phone+case+in+my+chatbot
+
+          Every guide opens as plain text. Add .md to its name, such as {DOCS}/openai.md.
+
+          """ + "\n\n".join(f"## {title}\n\n" + "\n".join(plain_li(name) for name in names_) for title, names_ in {"Start here": SETS["Start here"], "Add it to what you use": NAMES, **SETS}.items()) + """
+
+          ## Files for bots
+
+          """ + "\n".join(f"- {DOCS}{path} : {re.sub('</?code>', '`', what)}" for path, what in FILES) + """
+
+          Questions: hello@compatify.io
+          """
+          sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{DOCS}{path}</loc></url>\n" for path in ("/", "/auth.md", "/llms.txt", "/llms-full.txt")) + "</urlset>\n"
+          files = {
+              "/": {"type": "text/html; charset=utf-8", "body": front, "text": "/index.md"},
+              "/index.md": {"type": MARKDOWN, "body": front_text},
+              "/sitemap.xml": {"type": "application/xml; charset=utf-8", "body": sitemap},
+              "/docs": {"to": "https://compatify.io/docs"},
+              "/favicon.ico": {"to": SITE + "assets/logo.png"},
+              f"/{PING}.txt": {"type": TEXT, "body": PING},  # lets us tell Bing and others when a page here changes
+              "/.well-known/agent-skills/index.json": {"type": "application/json; charset=utf-8", "body": pretty(skill_index)},
+              **skill_files,
+              "/.well-known/ai-catalog.json": {"type": "application/ai-catalog+json", "body": pretty(catalog)},
+              "/mcp/server-card": {"type": "application/mcp-server-card+json", "body": pretty(docs_card)},
+              "/.well-known/mcp/server-card.json": {"type": "application/json; charset=utf-8", "body": pretty(old_card)},
+              "/.well-known/mcp.json": {"type": "application/json; charset=utf-8", "body": pretty(old_card)},
+              "/llms.txt": {"type": TEXT, "from": "llms.txt"},
+              "/llms-full.txt": {"type": TEXT, "from": "llms-full.txt"},
+              "/.well-known/api-catalog": {"type": 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"', "body": pretty(apis)},
+              "/auth.md": {"type": MARKDOWN, "body": access},
+              # These are our public guides, so search, answers and training are all welcome
+              "/robots.txt": {"type": TEXT, "body": "# Bots and agents welcome. Every way in: https://docs.compatify.io/auth.md\n\nUser-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\n\nSitemap: https://docs.compatify.io/sitemap.xml\nAgentmap: https://docs.compatify.io/.well-known/ai-catalog.json\n"},
+          }
+          # Sent with every file, so a bot that opens one finds the rest
+          links = ", ".join(f'<{path}>; rel="{kind}"' for path, kind in (("/.well-known/ai-catalog.json", "ai-catalog"), ("/.well-known/api-catalog", "api-catalog"), ("/auth.md", "service-doc"), ("/llms.txt", "describedby")))
+
+          out = here / "docs-connector"
+          out.mkdir(exist_ok=True)
+          (out / "data.json").write_text(json.dumps({"server": server, "instructions": instructions, "tools": tools, "skills": skills, "guides": guides, "files": files, "link": links}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf8")
+          registry = {"$schema": main["$schema"], **{key: docs_card[key] for key in ("name", "title", "description", "version", "websiteUrl", "repository", "icons")}, "remotes": [{"type": "streamable-http", "url": "https://docs.compatify.io/mcp"}]}
+          (out / "server.json").write_text(pretty(registry), encoding="utf8")
+          print(len(guides), "guides,", sum(len(one["sections"]) for one in guides), "parts,", (out / "data.json").stat().st_size, "bytes")
+          PY
+      - name: Save the changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Say exactly where an agent registers"
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main
+      - name: Remove this file
+        continue-on-error: true
+        run: |
+          git rm -q .github/workflows/update-access.yml
+          git commit -q -m "Remove the update file"
+          git push origin HEAD:main
+      - name: Rebuild the page
+        continue-on-error: true
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Test the live docs connector
+        id: live
+        env:
+          NEWEST: /.well-known/mcp/server-card.json
+        continue-on-error: true
+        run: |
+          node --input-type=module - <<'JS'
+          // Tests the live docs connector the way an AI tool would use it. Exits 1 if anything is off.
+          import { createHash } from "node:crypto";
+          import { writeFileSync } from "node:fs";
+
+          const home = process.env.CONNECTOR || "https://docs.compatify.io";
+          const wait = Number(process.env.WAIT ?? 20);
+          const NEW = "2026-07-28";
+          const IO = "io.modelcontextprotocol/";
+          const sleep = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000));
+
+          async function post(method, params = {}, { version = NEW, agent = "compatify-live-check/1.0" } = {}) {
+            const modern = version === NEW;
+            const headers = { "content-type": "application/json", accept: "application/json, text/event-stream", "user-agent": agent };
+            if (modern) Object.assign(headers, { "mcp-protocol-version": NEW, "mcp-method": method, ...((params.name || params.uri) && { "mcp-name": params.name || params.uri }) });
+            const meta = modern ? { _meta: { [IO + "protocolVersion"]: NEW, [IO + "clientCapabilities"]: {} } } : {};
+            const response = await fetch(`${home}/mcp`, { method: "POST", headers, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params: { ...params, ...meta } }) });
+            const text = await response.text();
+            try {
+              return { status: response.status, ...JSON.parse(text) };
+            } catch {
+              return { status: response.status, text: text.slice(0, 120) };
+            }
+          }
+
+          const checks = {
+            "answers AI tools on the new version": async () => (await post("server/discover")).result.supportedVersions[0] === NEW,
+            "answers AI tools on the older versions": async () => (await post("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "check", version: "1" } }, { version: "old" })).result.protocolVersion === "2025-06-18",
+            "has both tools": async () => (await post("tools/list")).result.tools.map((tool) => tool.name).join() === "search_compatify_docs,get_compatify_guide",
+            "search finds the Vercel guide": async () => (await post("tools/call", { name: "search_compatify_docs", arguments: { query: "vercel ai sdk" } })).result.content[0].text.includes("vercel-ai-sdk-compatibility-check.html"),
+            "reads the API reference": async () => (await post("tools/call", { name: "get_compatify_guide", arguments: { guide: "api-reference" } })).result.content[0].text.startsWith("# Compatify API reference"),
+            "the skill matches its seal": async () => {
+              const [skill] = (await post("skills/list")).result.skills;
+              const { text } = (await post("resources/read", { uri: skill.uri })).result.contents[0];
+              return skill.resources[0].digest === `sha256:${createHash("sha256").update(text).digest("hex")}` && skill.resources[0].size === Buffer.byteLength(text);
+            },
+            "the front page opens for people": async () => {
+              const page = await fetch(`${home}/`, { headers: { accept: "text/html" }, redirect: "manual" });
+              return page.status === 200 && (await page.text()).includes('class="mat"') && page.headers.get("link").includes("api-catalog");
+            },
+            "the front page opens for bots": async () => {
+              const page = await fetch(`${home}/`, { headers: { accept: "text/markdown" }, redirect: "manual" });
+              return page.headers.get("content-type").startsWith("text/markdown") && (await page.text()).includes("# Bots and agents welcome");
+            },
+            "the search address answers": async () => (await (await fetch(`${home}/.well-known/search?q=vercel+ai+sdk`)).text()).includes("/vercel-ai-sdk.md"),
+            "a guide opens as plain text": async () => (await (await fetch(`${home}/openai.md`)).text()).startsWith("# Give an OpenAI agent"),
+            "both skills match their seals": async () => {
+              const { skills } = await (await fetch(`${home}/.well-known/agent-skills/index.json`)).json();
+              for (const { url, digest } of skills) if (digest !== `sha256:${createHash("sha256").update(await (await fetch(home + url)).text()).digest("hex")}`) return false;
+              return skills.length === 2;
+            },
+            "the files for bots open": async () => {
+              for (const [path, type] of [["/index.md", "text/markdown"], ["/sitemap.xml", "application/xml"], ["/.well-known/agent-skills/index.json", "application/json"], ["/.well-known/ai-catalog.json", "application/ai-catalog+json"], ["/mcp/server-card", "application/mcp-server-card+json"], ["/.well-known/mcp/server-card.json", "application/json"], ["/.well-known/api-catalog", "application/linkset+json"], ["/auth.md", "text/markdown"], ["/llms.txt", "text/plain"], ["/llms-full.txt", "text/plain"], ["/robots.txt", "text/plain"]]) {
+                const response = await fetch(home + path);
+                if (response.status !== 200 || !response.headers.get("content-type").startsWith(type)) return false;
+              }
+              return true;
+            },
+          };
+
+          // New files take up to 15 minutes to reach the connector. NEWEST is the file this upload added.
+          for (let tries = 0; tries < 60; tries++) {
+            const up = await post("server/discover").catch(() => null);
+            const [path, words = ""] = (process.env.NEWEST || "/llms.txt").split("|");
+            const file = await fetch(home + path).catch(() => null);
+            if (up?.result && file?.status === 200 && (await file.text()).includes(words)) break;
+            console.log(`not up yet: connector ${up?.status ?? "no answer"}, file ${file?.status ?? "no answer"}`);
+            await sleep(wait);
+          }
+
+          const lines = [];
+          let failed = 0;
+          const end = Date.now() + 600_000;
+          for (const [name, run] of Object.entries(checks)) {
+            let good = false;
+            // Cloudflare answers from many places and each one picks up the new file in its own time
+            for (let tries = 0; !good && tries < 20 && (!tries || Date.now() < end); tries++) {
+              if (tries) await sleep(wait);
+              good = await run().catch(() => false);
+            }
+            if (!good) failed++;
+            lines.push(`${good ? "ok  " : "FAIL"} ${name}`);
+          }
+          // Some AI tools send an unusual name or none, and a security setting could turn them away
+          for (const agent of ["", "python-httpx/0.28.1", "Python-urllib/3.13", "Go-http-client/2.0", "node", "reqwest/0.12", "claude-code/2.1.358", "Claude-User", "openai-mcp/1.0.0", "codex_cli_rs/0.90.0"]) {
+            const { status } = await post("tools/list", {}, { agent }).catch((problem) => ({ status: problem.message }));
+            if (status !== 200) lines.push(`BLOCKED on docs, ${agent || "no name"}: ${status}`);
+            // The API and the shopping address sit behind the same Cloudflare settings
+            for (const [name, url] of process.env.CONNECTOR ? [] : [["api", "https://api.compatify.io/sandbox/v1/compatibility?device_id=sandbox_device_iphone_15_pro&accessory_id=sandbox_accessory_usb_c_charger"], ["shopping", "https://shopping.compatify.io/ucp/2027-01-01/compatibility.json"]]) {
+              const answer = await fetch(url, { headers: { "user-agent": agent } }).catch((problem) => ({ status: problem.message }));
+              if (answer.status !== 200) lines.push(`BLOCKED on ${name}, ${agent || "no name"}: ${answer.status}`);
+            }
+          }
+          // The big crawlers: welcome on docs and shopping, kept off the API
+          if (!process.env.CONNECTOR) {
+            const names = {
+              GPTBot: "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.3; +https://openai.com/gptbot)",
+              ClaudeBot: "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
+              Googlebot: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+              Bingbot: "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+              Amazonbot: "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Amazonbot/0.1; +https://developer.amazon.com/support/amazonbot)",
+              Applebot: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)",
+              "Meta crawler": "meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)",
+              PerplexityBot: "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)",
+            };
+            for (const [place, url] of [["docs", `${home}/llms.txt`], ["shopping", "https://shopping.compatify.io/ucp/2027-01-01/compatibility.json"], ["api", "https://api.compatify.io/sandbox/v1/compatibility?device_id=sandbox_device_iphone_15_pro&accessory_id=sandbox_accessory_usb_c_charger"]]) {
+              const turned = [];
+              for (const [name, agent] of Object.entries(names)) {
+                const answer = await fetch(url, { headers: { "user-agent": agent } }).catch(() => ({ status: 0 }));
+                if (answer.status !== 200) turned.push(`${name} ${answer.status}`);
+              }
+              lines.push(`crawlers turned away on ${place}: ${turned.join(", ") || "none"}`);
+            }
+          }
+          // What Cloudflare's public scanner thinks of the address. A note, not a check.
+          const SCANNER = process.env.CONNECTOR ? process.env.SCANNER : "https://isitagentready.com/api/scan";
+          if (SCANNER) {
+            try {
+              const answer = await fetch(SCANNER, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url: "https://docs.compatify.io" }), signal: AbortSignal.timeout(180_000) });
+              const text = await answer.text();
+              let all = [];
+              try {
+                all = Object.values(JSON.parse(text).checks ?? {}).flatMap((group) => Object.entries(group));
+              } catch {}
+              if (!all.length) throw new Error(`${answer.status} ${text.slice(0, 400)}`);
+              const by = {};
+              for (const [name, check] of all) (by[check.status] ??= []).push(name);
+              for (const [status, names] of Object.entries(by)) lines.push(`scanner ${status}: ${names.join(", ")}`);
+              for (const [name, check] of all) if (["authMd", "mcpServerCard"].includes(name)) lines.push(`scanner on ${name}: ${JSON.stringify({ status: check.status, message: check.message, details: check.details }).slice(0, 900)}`);
+            } catch (problem) {
+              lines.push(`scanner didn't answer: ${String(problem.message).slice(0, 500)}`);
+            }
+          }
+          lines.push(failed ? `${failed} of ${Object.keys(checks).length} checks failed` : `All ${Object.keys(checks).length} checks passed`);
+          const report = `Tested ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC\n${lines.join("\n")}\n`;
+          console.log(report);
+          writeFileSync("docs-connector/live-check.txt", report);
+          process.exit(failed ? 1 : 0);
+          JS
+      - name: Save the test result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs-connector/live-check.txt
+          git diff --cached --quiet || git commit -q -m "Save the docs connector test result"
+          git pull -q --rebase origin main
+          git push origin HEAD:main
+      - name: Tell Bing and other search engines
+        continue-on-error: true
+        run: |
+          curl -sS -o /dev/null -w "Search engines answered %{http_code}\n" -X POST https://api.indexnow.org/indexnow \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -d '{"host": "compatifyio.github.io", "key": "80587b8465e780515a5357393faa262c", "keyLocation": "https://compatifyio.github.io/compatify-plugin/80587b8465e780515a5357393faa262c.txt", "urlList": ["https://compatifyio.github.io/compatify-plugin/llms-full.txt", "https://compatifyio.github.io/compatify-plugin/auth.html"]}'
+      - name: Tell search engines about the docs address
+        continue-on-error: true
+        run: |
+          curl -sS -o /dev/null -w "Search engines answered %{http_code}\n" -X POST https://api.indexnow.org/indexnow \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -d '{"host": "docs.compatify.io", "key": "80587b8465e780515a5357393faa262c", "keyLocation": "https://docs.compatify.io/80587b8465e780515a5357393faa262c.txt", "urlList": ["https://docs.compatify.io/auth.md", "https://docs.compatify.io/llms-full.txt"]}'
