@@ -1,4 +1,4 @@
-Tested 2027-01-01 20:01 UTC
+Tested 2027-01-01 20:19 UTC
 ok   answers AI tools on the new version
 ok   answers AI tools on the older versions
 ok   has both tools
@@ -14,4 +14,9 @@ ok   the files for bots open
 crawlers turned away on docs: none
 crawlers turned away on shopping: none
 crawlers turned away on api: GPTBot 403, ClaudeBot 403, Amazonbot 403
+scanner pass: robotsTxt, sitemap, linkHeaders, markdownNegotiation, searchForAgents, robotsTxtAiRules, contentSignals, apiCatalog, mcpServerCard, agentSkills, ard
+scanner fail: dnsAid, oauthDiscovery, oauthProtectedResource, authMd, a2aAgentCard, webMcp, personalAgentProtocol
+scanner neutral: webBotAuth, x402, mpp, ucp, acp, ap2
+scanner on authMd: {"status":"fail","message":"auth.md exists but OAuth Protected Resource Metadata was not found"}
+scanner on mcpServerCard: {"status":"pass","message":"MCP Server Card found at /.well-known/ai-catalog.json (inline entry)","details":{"path":"/.well-known/ai-catalog.json (inline entry)","discoveredVia":"ai-catalog","cardUrl":null,"format":"server-card","cardShape":"final","name":"io.github.CompatifyIO/compatify","hasName":true,"hasDescription":true,"hasVersion":true,"hasTitle":true,"hasSchema":true,"hasRemotes":true,"hasPackages":false,"hasRepository":true,"hasIcons":true,"hasWebsiteUrl":true,"transportTypes":["streamable-http"],"remoteUrl":"https://mcp.compatify.io/mcp","mcpProbeStatus":"authRequired","mcpProbeMethod":null,"mcpServerInfo":null,"mcpCapabilities":null,"mcpProtocolVersion":null,"mcpToolCount":null,"mcpHasApps":null,"mcpHasChatgptApps":null,"mcpHasResources":null,"mcpHasPrompts":null}}
 All 12 checks passed
