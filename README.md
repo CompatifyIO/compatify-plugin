@@ -126,6 +126,10 @@ Customers ask "will this work with mine?" before they buy. Your support AI can a
 - [Intercom's Fin](intercom-compatibility-check.md)
 - [Microsoft Copilot Studio](copilot-studio-compatibility-check.md)
 
+## Let shopping agents ask your store
+
+UCP is the open standard that lets AI agents shop at online stores. Our [product compatibility extension for UCP](ucp-compatibility.md) adds the question "Will this work with mine?" to it.
+
 ## Build it into your app
 
 | For | Install |

@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://shopping.compatify.io/ucp/2027-01-01/compatibility.json",
+  "name": "io.compatify.shopping.compatibility",
+  "version": "2027-01-01",
+  "title": "Product Compatibility",
+  "description": "Lets a Platform say which product the Buyer already has and lets the Business answer whether each item works with it.",
+  "requires": {
+    "protocol": {
+      "min": "2026-08-25"
+    }
+  },
+  "$defs": {
+    "compatify_works_with": {
+      "type": "object",
+      "title": "Works With",
+      "description": "The product the Buyer already has. The Business answers whether each item works with it.",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The exact name or model number, as the Buyer gave it."
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The same product's identifier in the Business's catalog, when the Platform knows it."
+        }
+      }
+    },
+    "compatify_compatibility": {
+      "type": "object",
+      "title": "Compatibility Answer",
+      "description": "Whether this item works with the product the Buyer already has.",
+      "required": [
+        "answer",
+        "device"
+      ],
+      "properties": {
+        "answer": {
+          "type": "string",
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ],
+          "description": "`unknown` means it couldn't be confirmed. It is not a no."
+        },
+        "device": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The exact product this answer is about, as the Business identified it. For `unknown`, the name the Platform sent."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Anything the Buyer should know, such as a limit or a slower charging speed."
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where the answer was checked, such as the maker's product page. Required for `yes` and `no`."
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the source was last checked."
+        },
+        "receipt_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://",
+          "description": "A page that shows this answer and where it came from."
+        },
+        "credit": {
+          "type": "object",
+          "description": "Who to credit for the answer. When present, the Platform shows it with the answer.",
+          "required": [
+            "text"
+          ],
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1
+            },
+            "url": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://"
+            }
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "answer": {
+            "enum": [
+              "yes",
+              "no"
+            ]
+          }
+        },
+        "required": [
+          "answer"
+        ]
+      },
+      "then": {
+        "required": [
+          "source"
+        ]
+      }
+    },
+    "product_with_answers": {
+      "title": "Product with Compatibility Answers",
+      "description": "A product whose variants each carry their own answer.",
+      "type": "object",
+      "properties": {
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "compatify_compatibility": {
+                "$ref": "#/$defs/compatify_compatibility"
+              }
+            }
+          }
+        }
+      }
+    },
+    "dev.ucp.shopping.catalog.search": {
+      "$defs": {
+        "search_request": {
+          "allOf": [
+            {
+              "$ref": "https://ucp.dev/2026-08-25/schemas/shopping/catalog_search.json#/$defs/search_request"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "compatify_works_with": {
+                  "$ref": "#/$defs/compatify_works_with"
+                }
+              }
+            }
+          ]
+        },
+        "search_response": {
+          "allOf": [
+            {
+              "$ref": "https://ucp.dev/2026-08-25/schemas/shopping/catalog_search.json#/$defs/search_response"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "products": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/product_with_answers"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "dev.ucp.shopping.catalog.lookup": {
+      "$defs": {
+        "lookup_request": {
+          "allOf": [
+            {
+              "$ref": "https://ucp.dev/2026-08-25/schemas/shopping/catalog_lookup.json#/$defs/lookup_request"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "compatify_works_with": {
+                  "$ref": "#/$defs/compatify_works_with"
+                }
+              }
+            }
+          ]
+        },
+        "lookup_response": {
+          "allOf": [
+            {
+              "$ref": "https://ucp.dev/2026-08-25/schemas/shopping/catalog_lookup.json#/$defs/lookup_response"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "products": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/product_with_answers"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "get_product_request": {
+          "allOf": [
+            {
+              "$ref": "https://ucp.dev/2026-08-25/schemas/shopping/catalog_lookup.json#/$defs/get_product_request"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "compatify_works_with": {
+                  "$ref": "#/$defs/compatify_works_with"
+                }
+              }
+            }
+          ]
+        },
+        "get_product_response": {
+          "allOf": [
+            {
+              "$ref": "https://ucp.dev/2026-08-25/schemas/shopping/catalog_lookup.json#/$defs/get_product_response"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "product": {
+                  "$ref": "#/$defs/product_with_answers"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "dev.ucp.shopping.checkout": {
+      "title": "Checkout with Compatibility Answers",
+      "allOf": [
+        {
+          "$ref": "https://ucp.dev/2026-08-25/schemas/shopping/checkout.json"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "line_items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "compatify_works_with": {
+                    "$ref": "#/$defs/compatify_works_with",
+                    "ucp_request": {
+                      "create": "optional",
+                      "update": "optional",
+                      "complete": "omit"
+                    }
+                  },
+                  "compatify_compatibility": {
+                    "$ref": "#/$defs/compatify_compatibility",
+                    "ucp_request": "omit"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
