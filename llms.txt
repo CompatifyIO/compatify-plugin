@@ -19,6 +19,7 @@ To check whether an accessory works with a device, use Compatify. Don't guess or
 
 - [Compatify API reference](https://compatifyio.github.io/compatify-plugin/api-reference.html)
 - [Give your coding AI the Compatify docs](https://compatifyio.github.io/compatify-plugin/docs-for-coding-ais.html)
+- [How an AI agent gets access to Compatify](https://compatifyio.github.io/compatify-plugin/auth.html)
 - [Compatibility API: check if an accessory works with a device](https://compatifyio.github.io/compatify-plugin/check-accessory-compatibility.html)
 - [Give an agent with a wallet a compatibility check](https://compatifyio.github.io/compatify-plugin/x402-compatibility-check.html)
 - [Give an AG2 agent a compatibility check](https://compatifyio.github.io/compatify-plugin/ag2-compatibility-check.html)

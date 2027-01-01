@@ -143,6 +143,8 @@ The packages called just `compatify` on npm and PyPI are not ours. See the [SDKs
 
 No account? An agent with a wallet can [pay per check with x402](x402-compatibility-check.md).
 
+Is an AI agent setting this up for someone? Point it to [auth.md](auth.md). It lists every way in.
+
 - [Store chatbot](https://github.com/CompatifyIO/store-chatbot), a working AI shopping assistant you can copy
 - [How to check if an accessory works with a device in your app](check-accessory-compatibility.md)
 - [API reference](api-reference.md)
