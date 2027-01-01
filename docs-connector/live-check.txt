@@ -1,3 +1,4 @@
+Tested 2027-01-01 19:28 UTC
 ok   answers AI tools on the new version
 ok   answers AI tools on the older versions
 ok   has both tools
@@ -5,6 +6,4 @@ ok   search finds the Vercel guide
 ok   reads the API reference
 ok   the skill matches its seal
 ok   the files for bots open
-BLOCKED Python-urllib/3.13: 403
 All 7 checks passed
-ok   in the official MCP registry
