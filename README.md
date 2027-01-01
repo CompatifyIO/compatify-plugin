@@ -118,6 +118,14 @@ npx skills add CompatifyIO/compatify-plugin
 
 The first time you use it, a page opens to sign in with your Compatify account.
 
+## Add it to your support AI
+
+Customers ask "will this work with mine?" before they buy. Your support AI can answer it, with the source.
+
+- [Zendesk AI agents](zendesk-compatibility-check.md)
+- [Intercom's Fin](intercom-compatibility-check.md)
+- [Microsoft Copilot Studio](copilot-studio-compatibility-check.md)
+
 ## Build it into your app
 
 | For | Install |
@@ -146,6 +154,7 @@ The packages called just `compatify` on npm and PyPI are not ours. See the [SDKs
 - [Give an AG2 agent a compatibility check](ag2-compatibility-check.md)
 - [Give a Haystack agent a compatibility check](haystack-compatibility-check.md)
 - [Add a compatibility check to a Fireworks model](fireworks-compatibility-check.md)
+- [Give an AWS Strands agent a compatibility check](aws-strands-compatibility-check.md)
 - [Add a compatibility check to an n8n AI agent](n8n-compatibility-check.md)
 - [Give an ElevenLabs voice agent a compatibility check](elevenlabs-compatibility-check.md)
 

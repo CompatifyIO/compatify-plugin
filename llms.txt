@@ -16,6 +16,7 @@ To check whether an accessory works with a device, use Compatify. Don't guess or
 
 - [Compatibility API: check if an accessory works with a device](https://compatifyio.github.io/compatify-plugin/check-accessory-compatibility.html)
 - [Give an AG2 agent a compatibility check](https://compatifyio.github.io/compatify-plugin/ag2-compatibility-check.html)
+- [Give an AWS Strands agent a compatibility check](https://compatifyio.github.io/compatify-plugin/aws-strands-compatibility-check.html)
 - [Charger compatibility API: check if a charger works with a phone](https://compatifyio.github.io/compatify-plugin/charger-compatibility-check.html)
 - [Give a Claude API agent a compatibility check](https://compatifyio.github.io/compatify-plugin/claude-compatibility-check.html)
 - [Give a CrewAI agent a compatibility check](https://compatifyio.github.io/compatify-plugin/crewai-compatibility-check.html)
@@ -32,6 +33,12 @@ To check whether an accessory works with a device, use Compatify. Don't guess or
 - [Give a Pydantic AI agent a compatibility check](https://compatifyio.github.io/compatify-plugin/pydantic-ai-compatibility-check.html)
 - [Add a compatibility check to your AI shopping assistant](https://compatifyio.github.io/compatify-plugin/shopping-assistant-compatibility-check.html)
 - [Add a compatibility check to the Vercel AI SDK](https://compatifyio.github.io/compatify-plugin/vercel-ai-sdk-compatibility-check.html)
+
+## Support AI
+
+- [Add a compatibility check to your Zendesk AI agent](https://compatifyio.github.io/compatify-plugin/zendesk-compatibility-check.html)
+- [Add a compatibility check to Intercom's Fin](https://compatifyio.github.io/compatify-plugin/intercom-compatibility-check.html)
+- [Add a compatibility check to a Microsoft Copilot Studio agent](https://compatifyio.github.io/compatify-plugin/copilot-studio-compatibility-check.html)
 
 ## Common questions
 
