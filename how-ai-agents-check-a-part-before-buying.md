@@ -65,7 +65,7 @@ curl -i https://api.compatify.io/v1/query \
   -d '{"query": "Does HP 67XL ink work with HP DeskJet 2755e?"}'
 ```
 
-The API answers with status 402, the price and where to send it. An x402 client can pay that in USDC on Base, Polygon or Solana and send the question again. You only pay for a yes, a no or a list with something in it. If there's no answer, nothing is charged.
+The API answers with status 402, the price and where to send it. An x402 client can pay that in USDC on Base, Polygon or Solana and send the question again. You only pay for a yes, a no or a list with something in it. If there's no answer, nothing is charged. See [the code for JavaScript and Python](x402-compatibility-check.md).
 
 ## Common questions
 

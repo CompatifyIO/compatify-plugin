@@ -141,6 +141,8 @@ UCP is the open standard that lets AI agents shop at online stores. Our [product
 
 The packages called just `compatify` on npm and PyPI are not ours. See the [SDKs](https://github.com/CompatifyIO/compatify-sdk).
 
+No account? An agent with a wallet can [pay per check with x402](x402-compatibility-check.md).
+
 - [Store chatbot](https://github.com/CompatifyIO/store-chatbot), a working AI shopping assistant you can copy
 - [How to check if an accessory works with a device in your app](check-accessory-compatibility.md)
 - [Add a compatibility check to your AI shopping assistant](shopping-assistant-compatibility-check.md)
