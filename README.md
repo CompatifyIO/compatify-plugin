@@ -57,6 +57,10 @@ fx mcp add compatify https://mcp.compatify.io/mcp
 fx mcp login compatify
 ```
 
+**n8n**
+
+Search for **Compatify** in the nodes panel and add it. Here's [how to set it up](n8n-compatibility-check.md).
+
 **Kiro**
 
 In the Powers panel click **Add Custom Power**, then **Import power from GitHub** and paste `https://github.com/CompatifyIO/compatify-plugin/tree/main/kiro`.
