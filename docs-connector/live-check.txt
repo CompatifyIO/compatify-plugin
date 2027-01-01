@@ -1,9 +1,17 @@
-Tested 2027-01-01 19:28 UTC
+Tested 2027-01-01 20:01 UTC
 ok   answers AI tools on the new version
 ok   answers AI tools on the older versions
 ok   has both tools
 ok   search finds the Vercel guide
 ok   reads the API reference
 ok   the skill matches its seal
+ok   the front page opens for people
+ok   the front page opens for bots
+ok   the search address answers
+ok   a guide opens as plain text
+ok   both skills match their seals
 ok   the files for bots open
-All 7 checks passed
+crawlers turned away on docs: none
+crawlers turned away on shopping: none
+crawlers turned away on api: GPTBot 403, ClaudeBot 403, Amazonbot 403
+All 12 checks passed
