@@ -39,7 +39,7 @@ Add this to the agent's system prompt:
 
 ```text
 Before you recommend an accessory, check it with check_compatibility.
-If compatible is true and confidence is 0.7 or higher, say yes and name the source.
+If compatible is true and confidence is 0.7 or higher, say yes, give any limit in notes and name the source.
 If compatible is false and confidence is 0.7 or higher, say no and name the source.
 In every other case, or if under_review is true, say it couldn't be confirmed. Don't guess.
 If the customer doesn't give an exact model, ask for it first.
@@ -54,6 +54,7 @@ It should say yes and name the source.
 ## Good to know
 
 - **Unknown is not a no.** It means Compatify hasn't confirmed that pair. The agent should say so.
+- **Don't skip the notes.** A Samsung T7 drive works with a PS5, but only for PS4 games. Limits like that are in `notes`.
 - **Keep the key in a secret.** Never put it in the prompt.
 - **Show where it came from.** If your page or transcript shows the answer, add "Compatibility data by Compatify" with a link to https://compatify.io.
 

@@ -145,6 +145,15 @@ The packages called just `compatify` on npm and PyPI are not ours. See the [SDKs
 - [Add a compatibility check to an n8n AI agent](n8n-compatibility-check.md)
 - [Give an ElevenLabs voice agent a compatibility check](elevenlabs-compatibility-check.md)
 
+## Common questions
+
+- [Why does AI recommend accessories that don't work?](why-ai-recommends-accessories-that-dont-work.md)
+- [How can an AI agent make sure a part works before it buys?](how-ai-agents-check-a-part-before-buying.md)
+- [How do I cut returns on accessories that don't work with the customer's device?](how-to-reduce-returns-for-compatibility.md)
+- [Should I build my own compatibility list or use an API?](build-a-compatibility-list-or-use-an-api.md)
+- [How do I add a "Will it work with mine?" checker to my store?](add-a-compatibility-checker-to-your-store.md)
+- [How do I show a customer proof that an accessory works with their device?](prove-an-accessory-works-with-a-device.md)
+
 ## Building with a coding AI?
 
 Add this line to your `AGENTS.md` or `CLAUDE.md` so it uses the check:

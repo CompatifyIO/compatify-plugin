@@ -21,7 +21,7 @@ npm install @compatify/sdk
 import { Compatify } from "@compatify/sdk";
 
 const result = await new Compatify().check({ accessory: "HP 67XL ink", device: "HP DeskJet 2755e" });
-console.log(result.answer, result.source);
+console.log(result.answer, result.note, result.source);
 ```
 
 Python:
@@ -34,10 +34,12 @@ pip install compatify-sdk
 from compatify_sdk import Compatify
 
 result = Compatify().check(accessory="HP 67XL ink", device="HP DeskJet 2755e")
-print(result.answer, result.source)
+print(result.answer, result.note, result.source)
 ```
 
-`answer` is `yes`, `no` or `unknown`. The packages called just `compatify` on npm and PyPI are not ours.
+`answer` is `yes`, `no` or `unknown`. `note` holds anything the customer should know, such as "for PS4 games only" or a charging speed.
+
+The packages called just `compatify` on npm and PyPI are not ours.
 
 To call the API yourself, use the steps below.
 
@@ -56,6 +58,7 @@ The parts of the answer you need:
 {
   "compatible": true,
   "confidence": 0.92,
+  "notes": "Compatify record: Consumable is in the printer's supported list.",
   "source_name": "manufacturer spec, HP 67XL Tri-color High Yield Original Ink Cartridge page",
   "canonical_device_id": "hp_deskjet_2755e",
   "last_verified_at": "2026-12-09T03:00:08.541755Z",
@@ -78,17 +81,16 @@ def check(accessory, device):
         timeout=30,
     )
     if response.status_code == 404:  # product not found
-        return {"answer": "unknown", "source": None, "fresh": False}
+        return {"answer": "unknown"}
     response.raise_for_status()
     data = response.json()
 
-    sure = data.get("confidence", 0) >= 0.7 and not data.get("under_review")
+    sure = (data.get("confidence") or 0) >= 0.7 and not data.get("under_review")
     if data.get("compatible") is None or not sure:
-        answer = "unknown"
-    else:
-        answer = "yes" if data["compatible"] else "no"
+        return {"answer": "unknown"}
     return {
-        "answer": answer,
+        "answer": "yes" if data["compatible"] else "no",
+        "note": data.get("notes"),
         "source": data.get("source_name"),
         "fresh": data.get("freshness_status") == "fresh",
     }
@@ -111,18 +113,16 @@ async function check(accessory, device) {
     body: JSON.stringify({ query: `Does ${accessory} work with ${device}?` }),
     signal: AbortSignal.timeout(30000),
   });
-  if (response.status === 404) {
-    return { answer: "unknown", source: null, fresh: false };
-  }
+  if (response.status === 404) return { answer: "unknown" };
   if (!response.ok) throw new Error(`Compatify returned ${response.status}`);
   const data = await response.json();
 
   const sure = (data.confidence ?? 0) >= 0.7 && !data.under_review;
-  const known = typeof data.compatible === "boolean" && sure;
-  const answer = known ? (data.compatible ? "yes" : "no") : "unknown";
+  if (typeof data.compatible !== "boolean" || !sure) return { answer: "unknown" };
   return {
-    answer,
-    source: data.source_name ?? null,
+    answer: data.compatible ? "yes" : "no",
+    note: data.notes,
+    source: data.source_name,
     fresh: data.freshness_status === "fresh",
   };
 }
@@ -134,7 +134,7 @@ console.log(await check("HP 67XL ink", "HP DeskJet 2755e"));
 
 | Answer | What it means | What your app does |
 | --- | --- | --- |
-| yes | It works | Show it or let the sale go through |
+| yes | It works | Show it or let the sale go through. Show the note too |
 | no | It doesn't work | Warn the customer or offer something else |
 | unknown | Not confirmed | Say it couldn't be confirmed. Never treat it as a yes or a no |
 
@@ -167,6 +167,7 @@ That is the OpenAI format. Other providers use the same fields in a slightly dif
 ## Get it right
 
 - **Use exact names.** "iPhone 17 Pro" and "iPhone 17" are different devices. A model number is best.
+- **Show the note.** A Samsung T7 drive works with a PS5, but only for PS4 games. Limits like that are in the note.
 - **Check which product was matched.** `canonical_device_id` is the device the answer is about.
 - **Look at `fresh`.** If it's false, the answer hasn't been rechecked recently. Tell the customer that.
 - **Ask when the customer asks.** You can keep an answer for up to 24 hours to answer that customer. To store answers longer or publish them on product pages, write to hello@compatify.io.

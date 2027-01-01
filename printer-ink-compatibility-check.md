@@ -17,33 +17,22 @@ Find out which ink cartridge works with a printer before your customer buys it. 
 
 ## JavaScript
 
-Runs on your server with Node 18 or later. `inkFor` takes the cartridges you sell and keeps the ones confirmed to work.
+Runs on your server with Node 20 or later. `inkFor` takes the cartridges you sell and keeps the ones confirmed to work.
+
+```bash
+npm install @compatify/sdk
+```
 
 ```js
-async function check(accessory, device) {
-  const response = await fetch("https://api.compatify.io/v1/query", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${process.env.COMPATIFY_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ query: `Does ${accessory} work with ${device}?` }),
-    signal: AbortSignal.timeout(30000),
-  });
-  if (response.status === 404) return { answer: "unknown", source: null };
-  if (!response.ok) throw new Error(`Compatify returned ${response.status}`);
-  const data = await response.json();
+import { Compatify } from "@compatify/sdk";
 
-  const sure = (data.confidence ?? 0) >= 0.7 && !data.under_review;
-  if (typeof data.compatible !== "boolean" || !sure) return { answer: "unknown", source: null };
-  return { answer: data.compatible ? "yes" : "no", source: data.source_name ?? null };
-}
+const compatify = new Compatify();
 
 async function inkFor(printer, cartridges) {
   const works = [];
   for (const cartridge of cartridges) {
-    const { answer, source } = await check(cartridge, printer);
-    if (answer === "yes") works.push({ cartridge, source });
+    const { answer, note, source } = await compatify.check({ accessory: cartridge, device: printer });
+    if (answer === "yes") works.push({ cartridge, note, source });
   }
   return works;
 }
@@ -53,33 +42,21 @@ console.log(await inkFor("HP DeskJet 2755e", ["HP 67XL", "Epson 522 ink bottle"]
 
 ## Python
 
+```bash
+pip install compatify-sdk
+```
+
 ```python
-import os
-import requests
+from compatify_sdk import Compatify
 
-def check(accessory, device):
-    response = requests.post(
-        "https://api.compatify.io/v1/query",
-        headers={"Authorization": f"Bearer {os.environ['COMPATIFY_API_KEY']}"},
-        json={"query": f"Does {accessory} work with {device}?"},
-        timeout=30,
-    )
-    if response.status_code == 404:  # product not found
-        return {"answer": "unknown", "source": None}
-    response.raise_for_status()
-    data = response.json()
-
-    sure = (data.get("confidence") or 0) >= 0.7 and not data.get("under_review")
-    if data.get("compatible") is None or not sure:
-        return {"answer": "unknown", "source": None}
-    return {"answer": "yes" if data["compatible"] else "no", "source": data.get("source_name")}
+compatify = Compatify()
 
 def ink_for(printer, cartridges):
     works = []
     for cartridge in cartridges:
-        result = check(cartridge, printer)
-        if result["answer"] == "yes":
-            works.append({"cartridge": cartridge, "source": result["source"]})
+        result = compatify.check(accessory=cartridge, device=printer)
+        if result.answer == "yes":
+            works.append({"cartridge": cartridge, "note": result.note, "source": result.source})
     return works
 
 print(ink_for("HP DeskJet 2755e", ["HP 67XL", "Epson 522 ink bottle"]))

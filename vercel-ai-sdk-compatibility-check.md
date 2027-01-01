@@ -43,6 +43,7 @@ const checkCompatibility = tool({
     if (typeof data.compatible !== "boolean" || !sure) return { answer: "unknown" };
     return {
       answer: data.compatible ? "yes" : "no",
+      note: data.notes,
       source: data.source_name,
       checkedRecently: data.freshness_status === "fresh",
     };
@@ -53,7 +54,7 @@ const { text } = await generateText({
   model: openai("gpt-6.3-astra"),
   instructions:
     "Before you recommend an accessory, check it with checkCompatibility. " +
-    "Say yes or no first, then name the source. " +
+    "Say yes or no first, then any limit in the note, then the source. " +
     "If the answer is unknown, say it couldn't be confirmed. Don't guess.",
   tools: { checkCompatibility },
   stopWhen: isStepCount(5),
@@ -68,6 +69,7 @@ The same tool works with `streamText`.
 ## Good to know
 
 - **Unknown is not a no.** It means Compatify hasn't confirmed that pair. The agent should say so.
+- **Don't skip the note.** A Samsung T7 drive works with a PS5, but only for PS4 games. Limits like that are in the note.
 - **Keep the exact model name.** If a customer says "my iPhone", have the agent ask which one.
 - **Keep the key on your server.** Never put it in a web page or a mobile app.
 - **Show where it came from.** When a customer sees the answer, add "Compatibility data by Compatify" with a link to https://compatify.io.

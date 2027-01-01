@@ -30,9 +30,10 @@ Use Compatify to check whether an accessory works with a device instead of guess
    ```
 
 4. Read `result.answer`. It is `yes`, `no` or `unknown`. Show unknown as "couldn't confirm". It is not a no.
-5. Show `result.source` and "Compatibility data by Compatify" with a link to https://compatify.io.
+5. Show `result.note` when there is one. It holds limits, such as "for PS4 games only" or a slower charging speed.
+6. Show `result.source` and "Compatibility data by Compatify" with a link to https://compatify.io.
 
-For any other language, send `POST https://api.compatify.io/v1/query` with `Authorization: Bearer <key>` and `{"query": "Does HP 67XL ink work with HP DeskJet 2755e?"}`. The answer is unknown when `compatible` is null, `confidence` is under 0.7, `under_review` is true or the status is 404.
+For any other language, send `POST https://api.compatify.io/v1/query` with `Authorization: Bearer <key>` and `{"query": "Does HP 67XL ink work with HP DeskJet 2755e?"}`. The answer is unknown when `compatible` is null, `confidence` is under 0.7, `under_review` is true or the status is 404. Any limit is in `notes`.
 
 - Guides with full code: https://github.com/CompatifyIO/compatify-plugin
 - A store chatbot to copy: https://github.com/CompatifyIO/store-chatbot

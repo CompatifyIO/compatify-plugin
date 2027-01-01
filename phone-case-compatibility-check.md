@@ -17,31 +17,20 @@ Phones that look alike often need different cases. Check the case against the ex
 
 ## JavaScript
 
-Runs on your server with Node 18 or later. `caseMessage` gives you a line to show at the add to cart button.
+Runs on your server with Node 20 or later. `caseMessage` gives you a line to show at the add to cart button.
+
+```bash
+npm install @compatify/sdk
+```
 
 ```js
-async function check(accessory, device) {
-  const response = await fetch("https://api.compatify.io/v1/query", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${process.env.COMPATIFY_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ query: `Does ${accessory} work with ${device}?` }),
-    signal: AbortSignal.timeout(30000),
-  });
-  if (response.status === 404) return { answer: "unknown", source: null };
-  if (!response.ok) throw new Error(`Compatify returned ${response.status}`);
-  const data = await response.json();
+import { Compatify } from "@compatify/sdk";
 
-  const sure = (data.confidence ?? 0) >= 0.7 && !data.under_review;
-  if (typeof data.compatible !== "boolean" || !sure) return { answer: "unknown", source: null };
-  return { answer: data.compatible ? "yes" : "no", source: data.source_name ?? null };
-}
+const compatify = new Compatify();
 
 async function caseMessage(phoneCase, phone) {
-  const { answer, source } = await check(phoneCase, phone);
-  if (answer === "yes") return `Fits your ${phone}. Checked against: ${source}`;
+  const { answer, note, source } = await compatify.check({ accessory: phoneCase, device: phone });
+  if (answer === "yes") return [`Fits your ${phone}.`, note, `Checked against: ${source}`].filter(Boolean).join(" ");
   if (answer === "no") return `This case doesn't fit your ${phone}.`;
   return `We couldn't confirm this fits your ${phone}. Check the model before you buy.`;
 }
@@ -51,32 +40,21 @@ console.log(await caseMessage("Apple Silicone Case for iPhone 17 Pro", "iPhone 1
 
 ## Python
 
+```bash
+pip install compatify-sdk
+```
+
 ```python
-import os
-import requests
+from compatify_sdk import Compatify
 
-def check(accessory, device):
-    response = requests.post(
-        "https://api.compatify.io/v1/query",
-        headers={"Authorization": f"Bearer {os.environ['COMPATIFY_API_KEY']}"},
-        json={"query": f"Does {accessory} work with {device}?"},
-        timeout=30,
-    )
-    if response.status_code == 404:  # product not found
-        return {"answer": "unknown", "source": None}
-    response.raise_for_status()
-    data = response.json()
-
-    sure = (data.get("confidence") or 0) >= 0.7 and not data.get("under_review")
-    if data.get("compatible") is None or not sure:
-        return {"answer": "unknown", "source": None}
-    return {"answer": "yes" if data["compatible"] else "no", "source": data.get("source_name")}
+compatify = Compatify()
 
 def case_message(phone_case, phone):
-    result = check(phone_case, phone)
-    if result["answer"] == "yes":
-        return f"Fits your {phone}. Checked against: {result['source']}"
-    if result["answer"] == "no":
+    result = compatify.check(accessory=phone_case, device=phone)
+    if result.answer == "yes":
+        parts = [f"Fits your {phone}.", result.note, f"Checked against: {result.source}"]
+        return " ".join(part for part in parts if part)
+    if result.answer == "no":
         return f"This case doesn't fit your {phone}."
     return f"We couldn't confirm this fits your {phone}. Check the model before you buy."
 

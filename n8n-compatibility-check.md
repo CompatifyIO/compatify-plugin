@@ -23,7 +23,7 @@ Paste this into the agent's **System Message**:
 
 ```text
 Before you recommend an accessory, check it with check_compatibility.
-Say yes or no first, then name the source.
+Say yes or no first, then any limit in the notes, then the source.
 If the check doesn't confirm it, say it couldn't be confirmed. Don't guess.
 ```
 
@@ -36,6 +36,7 @@ It should say yes and name the source.
 ## Good to know
 
 - **Unknown is not a no.** It means Compatify hasn't confirmed that pair. The agent should say so.
+- **Don't skip the notes.** A Samsung T7 drive works with a PS5, but only for PS4 games. Limits like that are in the notes.
 - **Keep the exact model name.** If a customer says "my iPhone", have the agent ask which one.
 - **Show where it came from.** When a customer sees the answer, add "Compatibility data by Compatify" with a link to https://compatify.io.
 

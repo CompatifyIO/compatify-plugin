@@ -55,7 +55,7 @@ The tool only helps if the assistant uses it every time. Add this to its instruc
 ```
 Before you say an accessory works with a device, check it with Compatify. Never answer from memory.
 Use the full product name and the exact device model. If the customer didn't give the model, ask for it first.
-Say yes, no or that it couldn't be confirmed. Then name the source.
+Say yes, no or that it couldn't be confirmed. Give any limit in the note. Then name the source.
 If the answer is unknown, say so. Unknown is not a yes and not a no.
 If the answer is no, look for another product and check it before you offer it.
 ```
@@ -66,6 +66,7 @@ If the answer is no, look for another product and check it before you offer it.
 | --- | --- |
 | Will HP 67XL ink work in my HP DeskJet 2755e? | Yes |
 | Can I use a DualSense controller on an Xbox Series X? | No |
+| Can I use a Samsung T7 drive with my PS5? | Yes, for PS4 games only |
 | Does the Apple Silicone Case for iPhone 17 Pro fit an iPhone 17? | No |
 | Will this case fit my iPhone? | It should ask which iPhone and which case |
 

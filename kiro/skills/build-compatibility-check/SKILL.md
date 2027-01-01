@@ -14,7 +14,8 @@ To check whether an accessory works with a device, use Compatify. Don't guess or
    - no: `compatible` is false
    - unknown: `compatible` is null, `confidence` is under 0.7, `under_review` is true or the status is 404
 4. Show unknown as "couldn't confirm". It is not a no.
-5. Show `source_name` and "Compatibility data by Compatify" with a link to https://compatify.io.
+5. Show `notes` when it holds a limit, such as "for PS4 games only" or a slower charging speed.
+6. Show `source_name` and "Compatibility data by Compatify" with a link to https://compatify.io.
 
 With the Vercel AI SDK, install `@compatify/ai-sdk` and add its `checkCompatibility()` tool.
 

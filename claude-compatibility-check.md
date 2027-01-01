@@ -24,7 +24,7 @@ client = Anthropic()
 
 INSTRUCTIONS = (
     "Before you recommend an accessory, check it with check_compatibility. "
-    "Say yes or no first, then name the source. "
+    "Say yes or no first, then any limit in the note, then the source. "
     "If the answer is unknown, say it couldn't be confirmed. Don't guess."
 )
 
@@ -52,11 +52,12 @@ def check_compatibility(accessory, device):
         return {"answer": "unknown"}
     response.raise_for_status()
     data = response.json()
-    sure = data.get("confidence", 0) >= 0.7 and not data.get("under_review")
+    sure = (data.get("confidence") or 0) >= 0.7 and not data.get("under_review")
     if data.get("compatible") is None or not sure:
         return {"answer": "unknown"}
     return {
         "answer": "yes" if data["compatible"] else "no",
+        "note": data.get("notes"),
         "source": data.get("source_name"),
         "checked_recently": data.get("freshness_status") == "fresh",
     }
@@ -93,6 +94,7 @@ Using Claude itself and not the API? Add the Compatify connector instead. See th
 ## Good to know
 
 - **Unknown is not a no.** It means Compatify hasn't confirmed that pair. The agent should say so.
+- **Don't skip the note.** A Samsung T7 drive works with a PS5, but only for PS4 games. Limits like that are in the note.
 - **Keep the exact model name.** If a customer says "my iPhone", have the agent ask which one.
 - **Keep the key on your server.** Never put it in a web page or a mobile app.
 - **Show where it came from.** When a customer sees the answer, add "Compatibility data by Compatify" with a link to https://compatify.io.

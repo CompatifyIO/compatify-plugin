@@ -1,14 +1,16 @@
 # Charger compatibility API: check if a charger works with a phone
 
-Check a charger against the exact phone before you recommend it or sell it. Send both names to the [Compatify](https://compatify.io) API. You get back yes, no or unknown, with the name of the source it was checked against.
+Check a charger against the exact phone before you recommend it or sell it. Send both names to the [Compatify](https://compatify.io) API. You get back yes, no or unknown, with the charging speed when it's known and the source it was checked against.
 
 ## Real answers
 
-| Charger | Phone | Answer |
-| --- | --- | --- |
-| Samsung 45W Power Adapter EP-T4510 | iPhone 17 Pro | yes |
-| Anker Nano 45W A121D | iPhone 17 Pro | yes |
-| Apple MagSafe Charger | iPhone 16 | yes |
+| Charger | Phone | Answer | Good to know |
+| --- | --- | --- | --- |
+| Samsung 45W Power Adapter EP-T4510 | iPhone 17 Pro | yes | Full speed, up to 40W |
+| ESR HaloLock 15W Car Mount | iPhone 17 Pro | yes | Charges at 15W. The phone can take 25W without a cable |
+| Apple 40W Dynamic Power Adapter | Galaxy S25 | yes | Charges, but full speed isn't promised |
+
+These are Compatify's answers on December 31, 2026.
 
 ## Before you start
 
@@ -17,81 +19,58 @@ Check a charger against the exact phone before you recommend it or sell it. Send
 
 ## JavaScript
 
-Runs on your server with Node 18 or later. `sortChargers` puts the chargers you sell into three groups.
+Runs on your server with Node 20 or later. `sortChargers` puts the chargers you sell into three groups.
+
+```bash
+npm install @compatify/sdk
+```
 
 ```js
-async function check(accessory, device) {
-  const response = await fetch("https://api.compatify.io/v1/query", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${process.env.COMPATIFY_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ query: `Does ${accessory} work with ${device}?` }),
-    signal: AbortSignal.timeout(30000),
-  });
-  if (response.status === 404) return { answer: "unknown", source: null };
-  if (!response.ok) throw new Error(`Compatify returned ${response.status}`);
-  const data = await response.json();
+import { Compatify } from "@compatify/sdk";
 
-  const sure = (data.confidence ?? 0) >= 0.7 && !data.under_review;
-  if (typeof data.compatible !== "boolean" || !sure) return { answer: "unknown", source: null };
-  return { answer: data.compatible ? "yes" : "no", source: data.source_name ?? null };
-}
+const compatify = new Compatify();
 
 async function sortChargers(phone, chargers) {
   const groups = { yes: [], no: [], unknown: [] };
   for (const charger of chargers) {
-    const { answer, source } = await check(charger, phone);
-    groups[answer].push({ charger, source });
+    const { answer, note, source } = await compatify.check({ accessory: charger, device: phone });
+    groups[answer].push({ charger, note, source });
   }
   return groups;
 }
 
-const chargers = ["Samsung 45W Power Adapter EP-T4510", "Anker Nano 45W A121D"];
+const chargers = ["Samsung 45W Power Adapter EP-T4510", "ESR HaloLock 15W Car Mount"];
 console.log(await sortChargers("iPhone 17 Pro", chargers));
 ```
 
 ## Python
 
+```bash
+pip install compatify-sdk
+```
+
 ```python
-import os
-import requests
+from compatify_sdk import Compatify
 
-def check(accessory, device):
-    response = requests.post(
-        "https://api.compatify.io/v1/query",
-        headers={"Authorization": f"Bearer {os.environ['COMPATIFY_API_KEY']}"},
-        json={"query": f"Does {accessory} work with {device}?"},
-        timeout=30,
-    )
-    if response.status_code == 404:  # product not found
-        return {"answer": "unknown", "source": None}
-    response.raise_for_status()
-    data = response.json()
-
-    sure = (data.get("confidence") or 0) >= 0.7 and not data.get("under_review")
-    if data.get("compatible") is None or not sure:
-        return {"answer": "unknown", "source": None}
-    return {"answer": "yes" if data["compatible"] else "no", "source": data.get("source_name")}
+compatify = Compatify()
 
 def sort_chargers(phone, chargers):
     groups = {"yes": [], "no": [], "unknown": []}
     for charger in chargers:
-        result = check(charger, phone)
-        groups[result["answer"]].append({"charger": charger, "source": result["source"]})
+        result = compatify.check(accessory=charger, device=phone)
+        groups[result.answer].append({"charger": charger, "note": result.note, "source": result.source})
     return groups
 
-chargers = ["Samsung 45W Power Adapter EP-T4510", "Anker Nano 45W A121D"]
+chargers = ["Samsung 45W Power Adapter EP-T4510", "ESR HaloLock 15W Car Mount"]
 print(sort_chargers("iPhone 17 Pro", chargers))
 ```
 
-Recommend the "yes" group. Leave out the "no" group. If you show the "unknown" group, say those couldn't be confirmed.
+Recommend the "yes" group and show the note, because a yes can still be slow. Leave out the "no" group. If you show the "unknown" group, say those couldn't be confirmed.
 
 ## Good to know
 
-- **Use the model number.** Brands sell several chargers with the same wattage. "Anker Nano 45W A121D" is one product. "Anker 45W" could be many.
-- **Works isn't the same as fastest.** A charger can work without reaching the phone's top speed, so don't promise a speed from a yes.
+- **Use the model number.** Brands sell several chargers with the same wattage. "Samsung 45W Power Adapter EP-T4510" is one product. "Samsung 45W" could be more than one.
+- **Works isn't the same as fastest.** A charger can work without reaching the phone's top speed. Only promise a speed when the note gives one.
 - **Unknown is not a no.** It means Compatify hasn't confirmed that pair. Say so instead of guessing.
 - **Show where it came from.** When a customer sees the answer, add "Compatibility data by Compatify" with a link to https://compatify.io.
 
