@@ -1,9 +1,10 @@
-2027-01-02T02:17:38.915Z
+2027-01-02T02:51:26.583Z
 ok   the username is compatify
-     public profile page: off
+     public profile page: on
 ok   the profile shows only Compatify
 ok   the checker is saved on Apify
 ok   it builds
 ok   it answers the two examples
-FAIL the price is $0.05 for a yes or a no: 400 { "error": { "type": "cannot-monetize-without-payout-billing-info", "message": "To monetize your Actor, you need to set your payout billing info at https://console.apify.com/actors/XqSe9qPTPeWZt5Wro/publication." } }
+ok   the price is $0.05 for a yes or a no
+FAIL it's published: 403 { "error": { "type": "store-terms-not-accepted", "message": "The Actor owner must accept the Apify Store terms and conditions to publish the Actor. Visit https://console.apify.com/actors/XqSe9qPTPeWZt5Wro/publication to accept them." } }
 NOT LIVE
