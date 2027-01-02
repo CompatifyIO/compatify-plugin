@@ -1,4 +1,9 @@
-2027-01-02T02:15:09.274Z
+2027-01-02T02:17:38.915Z
 ok   the username is compatify
-FAIL the public profile shows only Compatify: the public profile couldn't be read
+     public profile page: off
+ok   the profile shows only Compatify
+ok   the checker is saved on Apify
+ok   it builds
+ok   it answers the two examples
+FAIL the price is $0.05 for a yes or a no: 400 { "error": { "type": "cannot-monetize-without-payout-billing-info", "message": "To monetize your Actor, you need to set your payout billing info at https://console.apify.com/actors/XqSe9qPTPeWZt5Wro/publication." } }
 NOT LIVE
