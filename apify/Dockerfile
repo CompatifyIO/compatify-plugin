@@ -1,0 +1,10 @@
+FROM apify/actor-node:24
+
+COPY --chown=myuser:myuser package*.json ./
+RUN npm --quiet set progress=false \
+    && npm ci --omit=dev --omit=optional \
+    && rm -r ~/.npm
+
+COPY --chown=myuser:myuser . ./
+
+CMD ["node", "src/main.js"]

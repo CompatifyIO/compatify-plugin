@@ -1,0 +1,59 @@
+{
+    "actorSpecification": 1,
+    "fields": {
+        "type": "object",
+        "properties": {
+            "accessory": {
+                "type": "string",
+                "description": "The accessory you asked about.",
+                "example": "Samsung T7"
+            },
+            "device": {
+                "type": "string",
+                "description": "The device you asked about.",
+                "example": "PS5"
+            },
+            "answer": {
+                "type": "string",
+                "enum": ["yes", "no", "unknown"],
+                "description": "yes: it works. no: it doesn't. unknown: it couldn't be confirmed, so don't treat it as a yes or a no.",
+                "example": "yes"
+            },
+            "note": {
+                "type": ["string", "null"],
+                "description": "Something to know before you buy or answer, such as a limit.",
+                "example": "Works on the console's USB port, for PS4 games only."
+            },
+            "source": {
+                "type": ["string", "null"],
+                "description": "Where the answer was checked. Empty when the answer is unknown.",
+                "example": "Samsung Portable SSD T7 Datasheet Rev.2.0 document"
+            },
+            "lastChecked": {
+                "type": ["string", "null"],
+                "description": "When Compatify last checked that source.",
+                "example": "2026-12-30T03:05:03.254315Z"
+            }
+        },
+        "required": ["accessory", "device", "answer"]
+    },
+    "views": {
+        "answers": {
+            "title": "Answers",
+            "transformation": {
+                "fields": ["accessory", "device", "answer", "note", "source", "lastChecked"]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "accessory": { "label": "Accessory", "format": "text" },
+                    "device": { "label": "Device", "format": "text" },
+                    "answer": { "label": "Does it work?", "format": "text" },
+                    "note": { "label": "Good to know", "format": "text" },
+                    "source": { "label": "Checked against", "format": "text" },
+                    "lastChecked": { "label": "Last checked", "format": "date" }
+                }
+            }
+        }
+    }
+}

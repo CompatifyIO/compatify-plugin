@@ -1,0 +1,12 @@
+{
+    "actorOutputSchemaVersion": 1,
+    "title": "Answers",
+    "properties": {
+        "answers": {
+            "type": "string",
+            "title": "Answers",
+            "description": "One line per check: the accessory, the device, yes, no or unknown, anything to know, and the source.",
+            "template": "{{links.apiDefaultDatasetUrl}}/items"
+        }
+    }
+}

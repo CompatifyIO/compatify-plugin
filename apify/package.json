@@ -1,0 +1,17 @@
+{
+    "name": "accessory-compatibility-checker",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Checks whether an accessory, part or refill works with a device or appliance.",
+    "type": "module",
+    "license": "MIT",
+    "engines": {
+        "node": ">=22.15.0"
+    },
+    "scripts": {
+        "start": "node src/main.js"
+    },
+    "dependencies": {
+        "apify": "^4.0.0"
+    }
+}

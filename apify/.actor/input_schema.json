@@ -1,0 +1,43 @@
+{
+    "title": "Products to check",
+    "description": "Each line is one accessory and one device. You pay for a yes or a no. An unknown is free.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "checks": {
+            "title": "Checks",
+            "type": "array",
+            "description": "Up to 50 pairs. Use exact names or model numbers, such as HP 67XL ink and HP DeskJet 2755e. Names that leave out the model often come back as unknown.",
+            "editor": "schemaBased",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+                "type": "object",
+                "properties": {
+                    "accessory": {
+                        "title": "Accessory, part or refill",
+                        "type": "string",
+                        "description": "Exact name or model number, such as HP 67XL ink.",
+                        "editor": "textfield",
+                        "minLength": 1,
+                        "maxLength": 200
+                    },
+                    "device": {
+                        "title": "Device or appliance",
+                        "type": "string",
+                        "description": "Exact name or model number, such as HP DeskJet 2755e.",
+                        "editor": "textfield",
+                        "minLength": 1,
+                        "maxLength": 200
+                    }
+                },
+                "required": ["accessory", "device"]
+            },
+            "prefill": [
+                { "accessory": "HP 67XL ink", "device": "HP DeskJet 2755e" },
+                { "accessory": "Samsung T7", "device": "PS5" }
+            ]
+        }
+    },
+    "required": ["checks"]
+}
